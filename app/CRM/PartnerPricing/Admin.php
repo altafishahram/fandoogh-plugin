@@ -21,6 +21,7 @@ final class Admin
         add_filter('manage_users_columns', [$this, 'userColumns']);
         add_filter('manage_users_custom_column', [$this, 'userColumn'], 10, 3);
         add_action('admin_enqueue_scripts', [$this, 'assets']);
+        add_action('admin_post_fa_save_partner_pricing_settings', [$this, 'saveSettings']);
     }
 
     public function assets(): void
@@ -155,5 +156,103 @@ final class Admin
         return $column === 'fa_partner'
             ? (get_user_meta($userId, Access::USER_META, true) === 'yes' ? esc_html__('همکار', 'fandoogh') : '—')
             : $value;
+    }
+
+    public function saveSettings(): void
+    {
+        if (! current_user_can('manage_options')) {
+            wp_die(esc_html__('دسترسی غیرمجاز است.', 'fandoogh'), '', ['response' => 403]);
+        }
+        check_admin_referer('fa_save_partner_pricing_settings');
+        $raw = $_POST['fa_partner_allowed_pages'] ?? [];
+        $pageIds = is_array($raw) ? array_values(array_map('absint', array_filter($raw))) : [];
+        Access::saveAllowedPages($pageIds);
+        wp_safe_redirect(add_query_arg(['page' => 'fa-crm', 'fa_partner_notice' => 'saved'], admin_url('admin.php')));
+        if (! defined('FA_TESTING')) {
+            exit;
+        }
+    }
+
+    public static function renderSettingsForm(): void
+    {
+        if (! current_user_can('manage_options')) {
+            return;
+        }
+
+        $allPages = function_exists('get_pages') ? get_pages([
+            'post_status' => ['publish', 'private'],
+            'sort_column' => 'post_title',
+            'sort_order' => 'ASC',
+        ]) : [];
+
+        $selectedPages = Access::getAllowedPages();
+        $notice = is_string($_GET['fa_partner_notice'] ?? null) ? sanitize_key($_GET['fa_partner_notice']) : '';
+        ?>
+        <?php if ($notice === 'saved') : ?>
+            <div class="notice notice-success is-dismissible" style="margin: 15px 0;">
+                <p><?php esc_html_e('تنظیمات برگه‌های مجاز قیمت همکاری با موفقیت ذخیره شد.', 'fandoogh'); ?></p>
+            </div>
+        <?php endif; ?>
+
+        <section class="fa-panel fa-partner-settings-panel" style="margin-top: 20px;">
+            <header>
+                <span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+                <h2><?php esc_html_e('برگه‌های مجاز برای نمایش قیمت همکاری (عمومی)', 'fandoogh'); ?></h2>
+            </header>
+            <p class="description">
+                <?php esc_html_e('در برگه‌های انتخابی زیر، شورت‌کد [fa_partner_price] و ویجت المنتور قیمت همکاری را برای همه بازدیدکنندگان (حتی کاربران مهمان و ثبت‌نام‌نشده) نمایش می‌دهند. این قابلیت برای ساخت برگه‌های کاتالوگ، لیست قیمت یا صفحات No-Index بدون نیاز به لاگین کاربرد دارد.', 'fandoogh'); ?>
+            </p>
+            <p class="description" style="color: #64748b; font-size: 13px;">
+                <span class="dashicons dashicons-info" style="font-size: 16px; vertical-align: middle;"></span>
+                <?php esc_html_e('نکته: این تنظیم تنها قیمت همکاری را در برگه‌های انتخابی نمایش می‌دهد. خرید نهایی با قیمت همکاری در سبد خرید، کماکان مستلزم ورود کاربر با نقش «همکار تأییدشده» است.', 'fandoogh'); ?>
+            </p>
+
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top: 15px;">
+                <input type="hidden" name="action" value="fa_save_partner_pricing_settings">
+                <?php wp_nonce_field('fa_save_partner_pricing_settings'); ?>
+
+                <div class="fa-partner-pages-list" style="max-height: 280px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fff; margin-bottom: 15px;">
+                    <?php if (empty($allPages)) : ?>
+                        <p style="color: #94a3b8; margin: 0;"><?php esc_html_e('هیچ برگه‌ای یافت نشد.', 'fandoogh'); ?></p>
+                    <?php else : ?>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;">
+                            <?php foreach ($allPages as $p) :
+                                $pid = (int) $p->ID;
+                                $isChecked = in_array($pid, $selectedPages, true);
+                                $viewUrl = get_permalink($pid);
+                            ?>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: <?php echo $isChecked ? '#f0fdf4' : '#f8fafc'; ?>; border: 1px solid <?php echo $isChecked ? '#bbf7d0' : '#e2e8f0'; ?>; cursor: pointer;">
+                                    <input type="checkbox" name="fa_partner_allowed_pages[]" value="<?php echo esc_attr((string) $pid); ?>" <?php checked($isChecked); ?>>
+                                    <span style="font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?php echo esc_attr($p->post_title); ?>">
+                                        <?php echo esc_html($p->post_title ?: __('(بدون عنوان)', 'fandoogh')); ?>
+                                        <small style="color: #94a3b8; font-weight: normal;">(#<?php echo $pid; ?>)</small>
+                                    </span>
+                                    <?php if ($viewUrl) : ?>
+                                        <a href="<?php echo esc_url($viewUrl); ?>" target="_blank" rel="noopener noreferrer" style="color: #3b82f6; text-decoration: none; font-size: 12px;" title="<?php esc_attr_e('مشاهده برگه', 'fandoogh'); ?>">
+                                            <span class="dashicons dashicons-external" style="font-size: 14px; vertical-align: middle;"></span>
+                                        </a>
+                                    <?php endif; ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button type="submit" class="button button-primary">
+                        <?php esc_html_e('ذخیره برگه‌های مجاز', 'fandoogh'); ?>
+                    </button>
+                    <?php if (! empty($allPages)) : ?>
+                        <button type="button" class="button" onclick="document.querySelectorAll('input[name=\'fa_partner_allowed_pages[]\']').forEach(function(c){c.checked = true;});">
+                            <?php esc_html_e('انتخاب همه', 'fandoogh'); ?>
+                        </button>
+                        <button type="button" class="button" onclick="document.querySelectorAll('input[name=\'fa_partner_allowed_pages[]\']').forEach(function(c){c.checked = false;});">
+                            <?php esc_html_e('لغو انتخاب همه', 'fandoogh'); ?>
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </section>
+        <?php
     }
 }

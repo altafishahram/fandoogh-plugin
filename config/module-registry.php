@@ -5,6 +5,7 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 return [
+    'support_forms' => ['title' => __('فرم‌ها و پشتیبانی', 'fandoogh'), 'description' => __('فرم‌ساز مستقل، اتصال المنتور پرو، چت و اعلان بله یا تلگرام.', 'fandoogh'), 'icon' => 'dashicons-format-chat', 'version' => '1.0.0'],
     'partner_pricing' => ['title' => __('افزودن قیمت همکاری به محصول', 'fandoogh'), 'description' => __('قیمت اختصاصی محصولات برای همکاران تأییدشده، همراه با شورت‌کد و ویجت المنتور.', 'fandoogh'), 'icon' => 'dashicons-tickets-alt', 'version' => '1.0.0'],
     'description' => ['title' => __('توضیحات', 'fandoogh'), 'description' => __('مدیریت توضیحات دسته‌بندی محصولات.', 'fandoogh'), 'icon' => 'dashicons-edit-page', 'version' => '1.0.0'],
     'video' => ['title' => __('ویدیو', 'fandoogh'), 'description' => __('مدیریت ویدیو، پوستر و گالری دسته‌بندی محصولات.', 'fandoogh'), 'icon' => 'dashicons-video-alt3', 'version' => '1.0.0'],

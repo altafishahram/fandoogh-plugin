@@ -39,6 +39,7 @@ final class Application
         'customers' => CustomersApplication::class,
         'projects' => ProjectsApplication::class,
         'partner_pricing' => \Fandoogh\CRM\PartnerPricing\Module::class,
+        'support_forms' => \Fandoogh\Support\Module::class,
     ];
 
 
@@ -98,6 +99,7 @@ final class Application
         // The settings handler remains available even while the frontend module is disabled.
         if (is_admin()) {
             (new MegaMenuAdmin())->boot();
+            (new \Fandoogh\Support\Admin())->boot();
         }
 
 

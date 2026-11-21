@@ -16,6 +16,7 @@ final class Menu
         add_submenu_page('fa', __('تنظیمات مگا منو', 'fandoogh'), __('تنظیمات مگا منو', 'fandoogh'), 'manage_options', 'fa-mega-menu', [$this, 'megaMenu']);
         add_submenu_page('fa', __('ماژول سئو محصول', 'fandoogh'), __('ماژول سئو محصول', 'fandoogh'), 'manage_options', 'fa-product-seo', [$this, 'productSeo']);
         add_submenu_page('fa', __('مدیریت CRM', 'fandoogh'), __('مدیریت CRM', 'fandoogh'), 'manage_options', 'fa-crm', [$this, 'crm']);
+        add_submenu_page('fa', 'فرم‌ها و پشتیبانی', 'فرم‌ها و پشتیبانی', 'manage_options', 'fa-support-forms', [$this, 'supportForms']);
         add_submenu_page('fa', __('پوسته پنل', 'fandoogh'), __('پوسته پنل', 'fandoogh'), 'manage_options', 'fa-theme', [$this, 'theme']);
         add_submenu_page('fa', __('تنظیمات', 'fandoogh'), __('تنظیمات', 'fandoogh'), 'manage_options', 'fa-settings', [$this, 'settings']);
         add_submenu_page('fa', __('پشتیبانی و حمایت مالی', 'fandoogh'), __('پشتیبانی و حمایت مالی', 'fandoogh'), 'manage_options', 'fa-support', [$this, 'support']);
@@ -26,6 +27,7 @@ final class Menu
     public function megaMenu(): void { Dashboard::render(); }
     public function productSeo(): void { Dashboard::render(); }
     public function crm(): void { Dashboard::render(); }
+    public function supportForms(): void { Dashboard::render(); }
     public function theme(): void { Dashboard::render(); }
     public function settings(): void { Dashboard::render(); }
     public function support(): void { Dashboard::render(); }

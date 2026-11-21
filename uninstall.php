@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
+wp_unschedule_hook('fa_support_deliver_entry');
+
 // Generated theme files are derived assets and are safe to remove on every uninstall.
 $uploads = wp_get_upload_dir();
 if (empty($uploads['error'])) {
@@ -27,7 +29,7 @@ if (! (bool) get_option('fa_delete_data_on_uninstall', false)) {
  * Delete plugin-owned posts through WordPress so comments, relationships and
  * post metadata are removed by core. Uploaded media are intentionally kept.
  */
-foreach (['fa_customer', 'fa_project', 'fa_review_proxy'] as $postType) {
+foreach (['fa_customer', 'fa_project', 'fa_review_proxy', 'fa_support_form', 'fa_support_entry'] as $postType) {
     do {
         $postIds = get_posts([
             'post_type' => $postType,
@@ -69,6 +71,11 @@ $postMetaKeys = [
     'fa_product_faq', 'fa_product_reason_question', 'fa_product_reason_answer',
     '_fa_partner_price',
     '_fa_project_customer', '_fa_project_product',
+    '_fa_support_form', '_fa_support_payload', '_fa_support_kind', '_fa_support_user',
+    '_fa_support_sender', '_fa_support_status', '_fa_support_delivery', '_fa_support_routes',
+    '_fa_support_route_key', '_fa_support_attempts', '_fa_support_email_sent',
+    '_fa_support_email_status', '_fa_support_note', '_fa_support_admin_note', '_fa_support_last_error',
+    '_fa_support_queued_at', '_fa_support_entry',
 ];
 $termMetaKeys = [
     'fa_description', 'fa_faq', 'fa_video', 'fa_video_poster', 'fa_video_gallery',
@@ -88,6 +95,7 @@ foreach ($commentMetaKeys as $key) {
 delete_metadata('user', 0, '_fa_is_partner', '', true);
 
 $options = [
+    'fa_support_settings', 'fa_support_endpoint_version',
     'fa_framework_version', 'fa_version', 'fa_build', 'fa_db_version',
     'fa_migration_lock', 'fa_modules', 'fa_settings', 'fa_delete_data_on_uninstall',
     'fa_cache_version', 'fa_cache_flush', 'fa_elementor', 'fa_license_key',

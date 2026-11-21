@@ -16,13 +16,14 @@ final class Dashboard
             'fa-mega-menu' => 'mega_menu',
             'fa-product-seo' => 'product_seo',
             'fa-crm' => 'crm',
+            'fa-support-forms' => 'support_forms',
             'fa-theme' => 'theme',
             'fa-settings' => 'settings',
             'fa-support' => 'support',
             default => 'dashboard',
         };
         $section = sanitize_key(wp_unslash($_GET['section'] ?? $default));
-        if (! in_array($section, ['dashboard', 'modules', 'mega_menu', 'product_seo', 'crm', 'theme', 'settings', 'support'], true)) {
+        if (! in_array($section, ['dashboard', 'modules', 'mega_menu', 'product_seo', 'crm', 'support_forms', 'theme', 'settings', 'support'], true)) {
             $section = 'dashboard';
         }
 
@@ -32,6 +33,7 @@ final class Dashboard
             'mega_menu' => ['تنظیمات مگا منو', 'dashicons-menu-alt3', 'fa-mega-menu'],
             'product_seo' => ['ماژول سئو محصول', 'dashicons-products', 'fa-product-seo'],
             'crm' => ['مدیریت CRM', 'dashicons-groups', 'fa-crm'],
+            'support_forms' => ['فرم‌ها و پشتیبانی', 'dashicons-format-chat', 'fa-support-forms'],
             'theme' => ['پوسته پنل', 'dashicons-art', 'fa-theme'],
             'settings' => ['تنظیمات', 'dashicons-admin-generic', 'fa-settings'],
             'support' => ['پشتیبانی و حمایت مالی', 'dashicons-heart', 'fa-support'],

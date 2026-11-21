@@ -26,6 +26,8 @@ final class Sections
             self::productSeo();
         } elseif ($section === 'crm') {
             self::crm();
+        } elseif ($section === 'support_forms') {
+            \Fandoogh\Support\Admin::render();
         } elseif ($section === 'theme') {
             self::theme();
         } elseif ($section === 'settings') {
@@ -122,7 +124,13 @@ final class Sections
                 <div><strong>پروژه‌ها</strong><p>نوع محتوای مستقل پروژه‌ها، دسته‌بندی اختصاصی، پیمانکار، تصویر، توضیحات HTML، آدرس، دسته محصولات، ویدیو و گالری به همراه شورت‌کدها و Dynamic Tagهای المنتور اضافه می‌شود.</p></div>
             </div>
         </section>
-        <?php self::moduleCards(['customers', 'projects', 'partner_pricing']); ?>
+        <?php self::moduleCards(['customers', 'projects', 'partner_pricing', 'support_forms']); ?>
+        <?php
+        $modules = Application::instance()->get('modules');
+        if ($modules instanceof ModuleManager && $modules->enabled('partner_pricing') && class_exists(\Fandoogh\CRM\PartnerPricing\Admin::class)) {
+            \Fandoogh\CRM\PartnerPricing\Admin::renderSettingsForm();
+        }
+        ?>
         <?php
     }
 

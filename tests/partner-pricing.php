@@ -4,8 +4,18 @@ declare(strict_types=1);
 
 // Isolated contract tests. WordPress/WooCommerce integration still requires a test shop.
 define('ABSPATH', __DIR__);
+define('FA_TESTING', true);
 $hooks = []; $users = []; $viewer = 0; $adminRequest = false; $ajax = false;
 $permissions = []; $products = []; $cleared = []; $private = []; $passwords = []; $checks = 0;
+$options = []; $queriedObjectId = 0; $currentPostId = 0; $redirectedTo = '';
+function get_option($k, $d = false) { return $GLOBALS['options'][$k] ?? $d; }
+function update_option($k, $v, $a = false) { $GLOBALS['options'][$k] = $v; return true; }
+function delete_option($k) { unset($GLOBALS['options'][$k]); return true; }
+function get_the_ID() { return $GLOBALS['currentPostId']; }
+function check_admin_referer($action) { if (($_POST['_wpnonce'] ?? '') !== 'valid:' . $action) { throw new RuntimeException('Invalid nonce'); } }
+function wp_safe_redirect($location) { $GLOBALS['redirectedTo'] = $location; }
+function admin_url($path = '') { return 'http://example.com/wp-admin/' . $path; }
+function add_query_arg($args, $url = '') { return $url . '?' . http_build_query($args); }
 function add_filter($hook, $callback, $priority = 10, $args = 1) { $GLOBALS['hooks'][$hook][] = [$callback, $args]; }
 function add_action($hook, $callback, $priority = 10, $args = 1) { add_filter($hook, $callback, $priority, $args); }
 function apply_filters($hook, $value, ...$args) { foreach ($GLOBALS['hooks'][$hook] ?? [] as [$callback, $count]) { $value = $callback(...array_slice([$value, ...$args], 0, $count)); } return $value; }
@@ -26,7 +36,7 @@ function wc_get_product($id) { return $GLOBALS['products'][$id] ?? false; }
 function wc_delete_product_transients($id) { $GLOBALS['cleared'][] = $id; }
 function get_post_status($id) { return !empty($GLOBALS['private'][$id]) ? 'draft' : 'publish'; }
 function post_password_required($id) { return !empty($GLOBALS['passwords'][$id]); }
-function get_queried_object_id() { return 1; }
+function get_queried_object_id() { return $GLOBALS['queriedObjectId']; }
 function esc_attr($value) { return htmlspecialchars($value, ENT_QUOTES); }
 function esc_html($value) { return htmlspecialchars($value, ENT_QUOTES); }
 function esc_url($value) { return htmlspecialchars($value, ENT_QUOTES); }
@@ -125,4 +135,37 @@ $admin->saveVariation($variation, 0);
 check($variation->meta[Pricing::PRICE_META] === '85', 'Independent variation save');
 $pricing->clearVariationCache(2);
 check($cleared === [3], 'Variation edits invalidate parent range cache');
+
+// Allowed pages tests for guest public display
+$viewer = 0; // guest
+check(!Access::isPartner(), 'Guest is not partner');
+check(Access::getAllowedPages() === [], 'No allowed pages initially');
+check(!Access::isAllowedPage(), 'Page not allowed when empty');
+$queriedObjectId = 99;
+check(!Access::isAllowedPage(), 'Page 99 not allowed initially');
+check($simple->get_price() === '100', 'Guest sees retail on unallowed page');
+check(Display::render(['product_id' => 1]) === '', 'Guest cannot see partner price on unallowed page');
+
+Access::saveAllowedPages([99, 105]);
+$simple->meta[Pricing::PRICE_META] = '75.50';
+check(Access::getAllowedPages() === [99, 105], 'Allowed pages saved correctly');
+check(Access::isAllowedPage(), 'Page 99 is now recognized as allowed page');
+check(Access::isAllowedPage(105), 'Page 105 recognized as allowed page by ID');
+check(!Access::isAllowedPage(42), 'Page 42 is not allowed');
+check($simple->get_price() === '75.50', 'Guest sees partner price on allowed page 99');
+$htmlGuestAllowed = Display::render(['product_id' => 1]);
+check(str_contains($htmlGuestAllowed, '75.50'), 'Guest shortcode renders partner price on allowed page');
+$queriedObjectId = 42; // switch to another non-allowed page
+check(!Access::isAllowedPage(), 'Page 42 not allowed');
+check($simple->get_price() === '100', 'Guest reverts to retail on non-allowed page');
+check(Display::render(['product_id' => 1]) === '', 'Guest shortcode hidden on non-allowed page');
+
+// Test saving allowed pages via Admin POST
+$permissions = ['manage_options' => true];
+$_POST = ['_wpnonce' => 'valid:fa_save_partner_pricing_settings', 'fa_partner_allowed_pages' => ['12', '15', 'bad', '0', '12']];
+try {
+    $admin->saveSettings();
+} catch (Throwable) {}
+check(Access::getAllowedPages() === [12, 15], 'Admin saveSettings sanitizes, de-duplicates and saves page IDs');
+
 echo "Partner pricing: {$checks} checks passed (isolated contracts).\n";

@@ -25,7 +25,7 @@ final class Pricing
     public static function active(): bool
     {
         // Administrative editing always sees the real stored retail prices.
-        return (! is_admin() || wp_doing_ajax()) && Access::isPartner();
+        return (! is_admin() || wp_doing_ajax()) && (Access::isPartner() || Access::isAllowedPage());
     }
 
     /** Empty is unset; zero is a valid explicitly configured price. */
@@ -67,7 +67,7 @@ final class Pricing
 
     public function privatePage(): void
     {
-        if (Access::isPartner()) {
+        if (Access::isPartner() || Access::isAllowedPage()) {
             if (! defined('DONOTCACHEPAGE')) {
                 define('DONOTCACHEPAGE', true);
             }

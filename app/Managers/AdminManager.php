@@ -30,7 +30,7 @@ final class AdminManager
     public function assets(): void
     {
         $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
-        $pages = ['fa', 'fa-modules', 'fa-mega-menu', 'fa-product-seo', 'fa-crm', 'fa-theme', 'fa-settings', 'fa-support'];
+        $pages = ['fa', 'fa-modules', 'fa-mega-menu', 'fa-product-seo', 'fa-crm', 'fa-support-forms', 'fa-theme', 'fa-settings', 'fa-support'];
         if (! in_array($page, $pages, true)) {
             return;
         }
@@ -48,6 +48,7 @@ final class AdminManager
                 'mega_menu' => admin_url('admin.php?page=fa-mega-menu'),
                 'product_seo' => admin_url('admin.php?page=fa-product-seo'),
                 'crm' => admin_url('admin.php?page=fa-crm'),
+                'support_forms' => admin_url('admin.php?page=fa-support-forms'),
                 'theme' => admin_url('admin.php?page=fa-theme'),
                 'settings' => admin_url('admin.php?page=fa-settings'),
                 'support' => admin_url('admin.php?page=fa-support'),

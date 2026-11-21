@@ -37,6 +37,7 @@ return [
     'customers'   => false,
 
     'partner_pricing' => false,
+    'support_forms' => false,
 
 
 ];

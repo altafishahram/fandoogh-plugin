@@ -1,6 +1,8 @@
 # Fandoogh Framework
 
-نسخه 1.4.2 فریم‌ورک فندق برای WordPress، WooCommerce و Elementor.
+نسخه 1.5.0 فریم‌ورک فندق برای WordPress، WooCommerce و Elementor.
+
+ماژول اختیاری فرم‌ها و پشتیبانی شامل فرم‌ساز مستقل، اتصال فرم‌های Elementor Pro، چت کاربران و اعلان بله یا تلگرام است. راهنمای راه‌اندازی در [docs/SUPPORT-GUIDE.md](docs/SUPPORT-GUIDE.md) قرار دارد.
 
 ## نیازمندی‌ها
 
