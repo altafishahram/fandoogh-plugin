@@ -36,7 +36,22 @@
     });
     show('root');
   }
-  function boot(scope) { (scope || document).querySelectorAll('[data-fa-mobile-nav]').forEach(init); }
-  document.addEventListener('DOMContentLoaded', function () { boot(); });
-  window.addEventListener('elementor/frontend/init', function () { if (window.elementorFrontend) elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) { boot($scope[0]); }); });
+
+  function boot(scope) {
+    (scope || document).querySelectorAll('[data-fa-mobile-nav]').forEach(init);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(); });
+  } else {
+    boot();
+  }
+
+  window.addEventListener('elementor/frontend/init', function () {
+    if (window.elementorFrontend) {
+      elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) {
+        boot($scope[0]);
+      });
+    }
+  });
 }());
