@@ -18,7 +18,7 @@ describe('mega menu', () => {
           <button class="fa-mega-cat is-active" data-panel="panel-one" aria-selected="true"></button>
           <button class="fa-mega-cat" data-panel="panel-two" aria-selected="false"></button>
           <div class="fa-mega-content" id="mega-content" data-loaded-panel="panel-one"><div id="panel-one"></div></div>
-          <script type="application/json" class="fa-mega-panels-data">{"panel-one":"<div id=\"panel-one\"></div>","panel-two":"<section id=\"panel-two\">دسته دوم</section>"}</script>
+          <script type="application/json" class="fa-mega-panels-data">{"panel-one":"<div id='panel-one'></div>","panel-two":"<section id='panel-two'>دسته دوم</section>"}</script>
         </section>
       </nav>`;
 
