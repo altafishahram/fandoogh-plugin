@@ -44,27 +44,20 @@
           control.href = item.url || '#';
         }
 
-        var content = document.createElement('span');
-        content.className = 'fa-mobile-nav-item-content';
-
         if (item.image) {
-          var imageWrap = document.createElement('span');
-          imageWrap.className = 'fa-mobile-nav-image-wrap';
           var image = document.createElement('img');
           image.className = 'fa-mobile-nav-image';
           image.src = item.image;
           image.alt = item.label || '';
           image.loading = 'lazy';
           image.decoding = 'async';
-          imageWrap.appendChild(image);
-          content.appendChild(imageWrap);
+          control.appendChild(image);
         }
 
         var label = document.createElement('span');
         label.className = 'fa-mobile-nav-label';
         label.textContent = item.label || '';
-        content.appendChild(label);
-        control.appendChild(content);
+        control.appendChild(label);
 
         if (control.tagName === 'BUTTON') {
           var arrow = document.createElement('span');
