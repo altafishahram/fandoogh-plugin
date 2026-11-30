@@ -100,16 +100,18 @@ foreach ($options as $option) {
     delete_option($option);
 }
 
-// Cached review aggregates have dynamic suffixes and therefore need prefix cleanup.
-global $wpdb;
-$transientPrefix = $wpdb->esc_like('_transient_fa_review_') . '%';
-$timeoutPrefix = $wpdb->esc_like('_transient_timeout_fa_review_') . '%';
-$wpdb->query(
-    $wpdb->prepare(
-        "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-        $transientPrefix,
-        $timeoutPrefix
-    )
-);
+// Clear only Fandoogh's review-stat transients. A global object-cache flush
+// would evict cache entries owned by WordPress and every other active plugin.
+if (taxonomy_exists('product_cat')) {
+    $reviewTermIds = get_terms([
+        'taxonomy' => 'product_cat',
+        'hide_empty' => false,
+        'fields' => 'ids',
+    ]);
 
-wp_cache_flush();
+    if (! is_wp_error($reviewTermIds)) {
+        foreach ($reviewTermIds as $termId) {
+            delete_transient('fa_review_stats_' . absint($termId));
+        }
+    }
+}
