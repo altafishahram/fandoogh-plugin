@@ -42,14 +42,14 @@ final class Renderer
             : [];
     }
 
-    private static function categoryTab(\WP_Term $term, bool $active, string $instance): string
+    private static function categoryTab(\WP_Term $term, bool $active, string $instance, bool $showImages): string
     {
         $icon = $showImages ? Repository::imageUrl($term->term_id) : '';
         $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '';
         return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-panel-' . $term->term_id) . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
     }
 
-    private static function panel(\WP_Term $term, bool $active, string $instance, array $settings): string
+    private static function panel(\WP_Term $term, bool $active, string $instance, array $settings, bool $showImages): string
     {
         $link = get_term_link($term);
         $url = is_wp_error($link) ? '' : $link;
@@ -61,7 +61,7 @@ final class Renderer
         return $html . self::banner($term, $url, $settings) . '</section>';
     }
 
-    private static function childCard(\WP_Term $term): string
+    private static function childCard(\WP_Term $term, bool $showImage): string
     {
         $link = get_term_link($term); if (is_wp_error($link)) return '';
         $image = $showImage ? Repository::imageUrl($term->term_id) : '';
