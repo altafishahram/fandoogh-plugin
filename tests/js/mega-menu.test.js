@@ -17,8 +17,8 @@ describe('mega menu', () => {
           <button class="fa-mega-close"></button>
           <button class="fa-mega-cat is-active" data-panel="panel-one" aria-selected="true"></button>
           <button class="fa-mega-cat" data-panel="panel-two" aria-selected="false"></button>
-          <div id="panel-one"></div>
-          <div id="panel-two" hidden></div>
+          <div class="fa-mega-content" id="mega-content" data-loaded-panel="panel-one"><div id="panel-one"></div></div>
+          <script type="application/json" class="fa-mega-panels-data">{"panel-one":"<div id='panel-one'></div>","panel-two":"<section id='panel-two'>دسته دوم</section>"}</script>
         </section>
       </nav>`;
 
@@ -30,7 +30,7 @@ describe('mega menu', () => {
     dropdown = root.querySelector('.fa-mega-dropdown');
     closeButton = root.querySelector('.fa-mega-close');
     secondTab = root.querySelectorAll('.fa-mega-cat')[1];
-    secondPanel = root.querySelector('#panel-two');
+    secondPanel = root.querySelector('.fa-mega-content');
   });
 
   it('opens and closes with accessible state', () => {
@@ -49,6 +49,7 @@ describe('mega menu', () => {
     secondTab.click();
     expect(secondTab.classList.contains('is-active')).toBe(true);
     expect(secondTab.getAttribute('aria-selected')).toBe('true');
-    expect(secondPanel.hidden).toBe(false);
+    expect(secondPanel.dataset.loadedPanel).toBe('panel-two');
+    expect(secondPanel.querySelector('#panel-two').textContent).toBe('دسته دوم');
   });
 });
