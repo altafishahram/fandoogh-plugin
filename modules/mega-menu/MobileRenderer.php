@@ -68,7 +68,7 @@ final class MobileRenderer
         return $html . '</ul>';
     }
 
-    private static function image(\\WP_Term $term): string
+    private static function image(\WP_Term $term): string
     {
         $imageUrl = Repository::imageUrl($term->term_id);
         if ($imageUrl === '') {
