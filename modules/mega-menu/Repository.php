@@ -10,8 +10,11 @@ final class Repository
 {
     public const OPTION_KEY = 'fa_mega_menu_settings';
 
-    /** @var array<int, array<int, \WP_Term>>|null */
+    /** @var array<int, array<int, \\WP_Term>>|null */
     private static ?array $childrenByParent = null;
+
+    /** @var array<int, string> */
+    private static array $imageUrls = [];
 
     public static function settings(): array
     {
@@ -24,7 +27,7 @@ final class Repository
         update_option(self::OPTION_KEY, $settings);
     }
 
-    /** @return array<int, \WP_Term> */
+    /** @return array<int, \\WP_Term> */
     public static function parentCategories(bool $hideEmpty = true, array $includedIds = []): array
     {
         if (! taxonomy_exists('product_cat')) {
@@ -43,7 +46,7 @@ final class Repository
         return is_wp_error($terms) ? [] : $terms;
     }
 
-    /** @return array<int, \WP_Term> */
+    /** @return array<int, \\WP_Term> */
     public static function children(int $termId): array
     {
         if (self::$childrenByParent === null) {
@@ -60,7 +63,7 @@ final class Repository
             }
 
             foreach ($terms as $term) {
-                if ($term instanceof \WP_Term) {
+                if ($term instanceof \\WP_Term) {
                     self::$childrenByParent[(int) $term->parent][] = $term;
                 }
             }
@@ -71,7 +74,15 @@ final class Repository
 
     public static function imageUrl(int $termId): string
     {
-        $id = absint(get_term_meta($termId, 'thumbnail_id', true));
-        return $id ? (string) wp_get_attachment_image_url($id, 'thumbnail') : '';
+        if (array_key_exists($termId, self::$imageUrls)) {
+            return self::$imageUrls[$termId];
+        }
+
+        $attachmentId = absint(get_term_meta($termId, 'thumbnail_id', true));
+        self::$imageUrls[$termId] = $attachmentId
+            ? (string) wp_get_attachment_image_url($attachmentId, 'thumbnail')
+            : '';
+
+        return self::$imageUrls[$termId];
     }
 }
