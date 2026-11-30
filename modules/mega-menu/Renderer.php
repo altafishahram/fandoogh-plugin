@@ -26,9 +26,20 @@ final class Renderer
         $html .= '<button type="button" class="fa-mega-trigger" aria-expanded="false" aria-controls="' . esc_attr($instance . '-dropdown') . '"><span class="dashicons ' . esc_attr($icon) . '" aria-hidden="true"></span><span>' . esc_html((string) $button) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
         $html .= '<div id="' . esc_attr($instance . '-dropdown') . '" class="fa-mega-dropdown" aria-hidden="true"><button type="button" class="fa-mega-close" aria-label="' . esc_attr__('بستن مگا منو', 'fandoogh') . '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button><div class="fa-mega-sidebar" role="tablist" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '">';
         foreach ($categories as $index => $category) $html .= self::categoryTab($category, $index === 0, $instance, $showImages);
-        $html .= '</div><div class="fa-mega-content">';
-        foreach ($categories as $index => $category) $html .= self::panel($category, $index === 0, $instance, $settings, $showImages);
-        return $html . '</div></div></div>';
+        $html .= '</div>';
+        $contentId = $instance . '-content';
+        $panels = [];
+        foreach ($categories as $category) {
+            $panelId = $instance . '-panel-' . $category->term_id;
+            $panels[$panelId] = self::panel($category, false, $instance, $settings, $showImages);
+        }
+        $firstPanelId = $instance . '-panel-' . $categories[0]->term_id;
+        $firstPanel = self::panel($categories[0], true, $instance, $settings, $showImages);
+        $json = wp_json_encode($panels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        if (! is_string($json)) $json = '{}';
+        $html .= '<div id="' . esc_attr($contentId) . '" class="fa-mega-content" data-loaded-panel="' . esc_attr($firstPanelId) . '">' . $firstPanel . '</div>';
+        $html .= '<script type="application/json" class="fa-mega-panels-data">' . $json . '</script>';
+        return $html . '</div></div>';
     }
 
     /** @return array<int, int> */
@@ -46,7 +57,7 @@ final class Renderer
     {
         $icon = $showImages ? Repository::imageUrl($term->term_id) : '';
         $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '';
-        return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-panel-' . $term->term_id) . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
+        return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-content') . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
     }
 
     private static function panel(\WP_Term $term, bool $active, string $instance, array $settings, bool $showImages): string
