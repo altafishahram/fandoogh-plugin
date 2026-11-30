@@ -18,16 +18,10 @@
     }
 
     var trail = [];
-    var nodes = new Map();
-
-    function index(items) {
-      items.forEach(function (item) {
-        nodes.set(String(item.id), item);
-        if (Array.isArray(item.children)) index(item.children);
-      });
-    }
+    var currentItems = [];
 
     function show(items, id) {
+      currentItems = items;
       level.replaceChildren();
       items.forEach(function (item) {
         var li = document.createElement('li');
@@ -80,14 +74,15 @@
       if (!item || !root.contains(item)) return;
       event.preventDefault();
 
-      var node = nodes.get(String(item.dataset.target));
+      var targetId = String(item.dataset.target);
+      var node = currentItems.find(function (entry) { return String(entry.id) === targetId; });
       if (!node || !node.children || !node.children.length) return;
 
       root.querySelectorAll('.fa-mobile-nav-item.is-selected').forEach(function (selected) {
         selected.classList.remove('is-selected');
       });
       item.classList.add('is-selected');
-      trail.push({ id: String(node.id), label: node.label || '' });
+      trail.push(node);
       show(node.children, String(node.id));
     });
 
@@ -97,7 +92,7 @@
         selected.classList.remove('is-selected');
       });
 
-      var parent = trail.length ? nodes.get(trail[trail.length - 1].id) : null;
+      var parent = trail.length ? trail[trail.length - 1] : null;
       var items = parent ? parent.children : tree;
       show(items, parent ? String(parent.id) : 'root');
 
@@ -107,7 +102,6 @@
       }
     });
 
-    index(tree);
     show(tree, 'root');
   }
 
