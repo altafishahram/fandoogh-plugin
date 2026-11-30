@@ -31,9 +31,8 @@ final class MobileRenderer
         $html .= '<header class="fa-mobile-nav-header"><button class="fa-mobile-nav-back" type="button" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span><span>' . esc_html__('بازگشت', 'fandoogh') . '</span></button><p class="fa-mobile-nav-crumb">' . esc_html($home) . '</p></header>';
         $html .= self::level('root', $terms);
         foreach ($terms as $term) {
-            $html .= self::descendants($term);
+            $html .= self::descendants($term, $showImages);
         }
-        unset($GLOBALS['fa_mobile_menu_show_images']);
         return $html . '</nav>';
     }
 
@@ -44,21 +43,21 @@ final class MobileRenderer
             return '';
         }
 
-        $html = self::level((string) $term->term_id, $children, true);
+        $html = self::level((string) $term->term_id, $children, $showImages, true);
         foreach ($children as $child) {
-            $html .= self::descendants($child);
+            $html .= self::descendants($child, $showImages);
         }
         return $html;
     }
 
     /** @param array<int, \WP_Term> $terms */
-    private static function level(string $id, array $terms, bool $hidden = false): string
+    private static function level(string $id, array $terms, bool $showImages, bool $hidden = false): string
     {
         $html = '<ul class="fa-mobile-nav-level" data-level="' . esc_attr($id) . '"' . ($hidden ? ' hidden' : '') . '>';
         foreach ($terms as $term) {
             $children = Repository::children($term->term_id);
             $link = get_term_link($term);
-            $content = (! empty($GLOBALS['fa_mobile_menu_show_images']) ? self::image($term) : '') . '<span class="fa-mobile-nav-label">' . esc_html($term->name) . '</span>';
+            $content = ($showImages ? self::image($term) : '') . '<span class="fa-mobile-nav-label">' . esc_html($term->name) . '</span>';
             if ($children !== []) {
                 $html .= '<li><button type="button" class="fa-mobile-nav-item" data-target="' . esc_attr((string) $term->term_id) . '" data-label="' . esc_attr($term->name) . '"><span class="fa-mobile-nav-item-content">' . $content . '</span><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span></button></li>';
             } elseif (! is_wp_error($link)) {
