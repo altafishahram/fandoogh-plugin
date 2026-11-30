@@ -39,7 +39,7 @@ final class ElementorWidget extends Widget
             'button_radius' => ['شعاع دکمه', '--fa-mega-button-radius'], 'button_padding' => ['پدینگ دکمه', '--fa-mega-button-padding'], 'button_font_size' => ['اندازه فونت دکمه', '--fa-mega-button-font-size'],
             'menu_width' => ['عرض منو', '--fa-mega-width'], 'sidebar_width' => ['عرض سایدبار', '--fa-mega-sidebar-width'], 'menu_radius' => ['شعاع منو', '--fa-mega-radius'],
             'sidebar_font_size' => ['اندازه فونت سایدبار', '--fa-mega-sidebar-font-size'], 'sidebar_padding' => ['پدینگ آیتم سایدبار', '--fa-mega-sidebar-padding'],
-            'card_radius' => ['شعاع کارت', '--fa-mega-card-radius'], 'card_title_size' => ['اندازه عنوان کارت', '--fa-mega-card-title-size'], 'card_count_size' => ['اندازه تعداد محصول', '--fa-mega-card-count-size'], 'image_size' => ['عرض و ارتفاع تصویر دسته', '--fa-mega-image-size'],
+            'card_radius' => ['شعاع کارت', '--fa-mega-card-radius'], 'card_title_size' => ['اندازه عنوان کارت', '--fa-mega-card-title-size'], 'card_count_size' => ['اندازه تعداد محصول', '--fa-mega-card-count-size'],
             'banner_height' => ['ارتفاع بنر', '--fa-mega-banner-height'], 'banner_radius' => ['شعاع بنر', '--fa-mega-banner-radius'],
         ];
         foreach ($sizeControls as $key => [$label, $variable]) {
