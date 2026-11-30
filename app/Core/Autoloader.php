@@ -20,7 +20,7 @@ final class Autoloader
      * @var array<string, string>
      */
     private const MODULE_DIRECTORIES = [
-        'Reviews' => 'Reviews',
+        'Reviews' => 'reviews',
         'MegaMenu' => 'mega-menu',
     ];
 
