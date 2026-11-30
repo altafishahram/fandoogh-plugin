@@ -68,7 +68,7 @@ final class Service
             if (! is_array($banner) || ! term_exists((int) $termId, 'product_cat')) continue;
             $type = in_array($banner['type'] ?? '', ['image', 'html', 'text'], true) ? $banner['type'] : 'text';
             $banners[(int) $termId] = [
-                'type' => $type, 'image_id' => self::attachmentId($banner['image_id'] ?? 0),
+                'enabled' => ! empty($banner['enabled']), 'type' => $type, 'image_id' => self::attachmentId($banner['image_id'] ?? 0),
                 'html' => wp_kses_post((string) ($banner['html'] ?? '')),
                 'title' => sanitize_text_field((string) ($banner['title'] ?? '')),
                 'text' => sanitize_textarea_field((string) ($banner['text'] ?? '')),
