@@ -16,9 +16,15 @@ final class Access
         return $id > 0 && get_user_meta($id, self::USER_META, true) === 'yes';
     }
 
+    /**
+     * Only site administrators may grant or revoke partner status.
+     *
+     * edit_user is still required for the selected account, but it is not
+     * sufficient by itself because users may be allowed to edit themselves.
+     */
     public static function canManage(int $userId): bool
     {
-        return (current_user_can('manage_options') || current_user_can('manage_woocommerce'))
+        return current_user_can('manage_options')
             && current_user_can('edit_user', $userId);
     }
 }
