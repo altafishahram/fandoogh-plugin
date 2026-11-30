@@ -25,7 +25,7 @@ final class MobileRenderer
 
         Frontend::enqueueMobile();
         $instance = wp_unique_id('fa-mobile-nav-');
-        $home = $args['home_label'] !== '' ? $args['home_label'] : __('خانه', 'fandoogh');
+        $home = ($args['home_label'] ?? '') !== '' ? $args['home_label'] : __('خانه', 'fandoogh');
         $class = trim('fa-mobile-nav ' . ($args['class'] ?? ''));
         $html = '<nav id="' . esc_attr($instance) . '" class="' . esc_attr($class) . '" data-fa-mobile-nav data-home-label="' . esc_attr($home) . '" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '" style="' . Service::cssVariables($settings, (array) ($args['styles'] ?? [])) . '">';
         $html .= '<header class="fa-mobile-nav-header"><button class="fa-mobile-nav-back" type="button" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span><span>' . esc_html__('بازگشت', 'fandoogh') . '</span></button><p class="fa-mobile-nav-crumb">' . esc_html($home) . '</p></header>';

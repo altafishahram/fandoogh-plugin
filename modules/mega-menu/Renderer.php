@@ -14,6 +14,7 @@ final class Renderer
         $settings = Service::settings();
         $categories = Repository::parentCategories(true, self::categoryIds($settings, $args));
         if ($categories === []) return '';
+        Frontend::enqueue();
         $button = ($args['button_text'] ?? '') !== '' ? $args['button_text'] : $settings['button_text'];
         $icon = $args['button_icon'] ?? $settings['button_icon'];
         $icon = array_key_exists($icon, Service::buttonIcons()) ? $icon : $settings['button_icon'];
@@ -43,7 +44,7 @@ final class Renderer
     private static function categoryTab(\WP_Term $term, bool $active, string $instance): string
     {
         $icon = Repository::imageUrl($term->term_id);
-        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" class="fa-mega-cat-icon">' : '<span class="dashicons dashicons-category" aria-hidden="true"></span>';
+        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '<span class="dashicons dashicons-category" aria-hidden="true"></span>';
         return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-panel-' . $term->term_id) . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
     }
 
