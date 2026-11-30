@@ -1,0 +1,52 @@
+name: گزارش باگ
+description: ثبت خطا با اطلاعات کافی برای بازتولید
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: نسخه افزونه و Build
+      placeholder: "1.4.2 / build ..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: محیط اجرا
+      description: نسخه WordPress، PHP، WooCommerce، Elementor و Elementor Pro
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازتولید
+      placeholder: مرحله به مرحله بنویسید
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: رفتار مورد انتظار
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: رفتار واقعی و خطاها
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: محدوده اثر
+      description: ماژول، صفحه، نقش کاربری و اینکه خطا بعد از کدام آپدیت دیده شده است
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: شواهد
+      description: لاگ یا تصویر؛ اطلاعات شخصی، توکن و اطلاعات مشتری را حذف کنید
+    validations:
+      required: false

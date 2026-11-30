@@ -1,0 +1,30 @@
+name: درخواست قابلیت
+description: پیشنهاد قابلیت یا بهبود برای فریم‌ورک
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: مسئله یا نیاز
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: راهکار پیشنهادی
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: معیارهای پذیرش
+      description: چه چیزی باید درست کار کند تا کار تمام‌شده محسوب شود؟
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: اثر احتمالی روی ماژول‌ها و سازگاری
+    validations:
+      required: false

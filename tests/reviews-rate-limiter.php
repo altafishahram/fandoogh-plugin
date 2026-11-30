@@ -48,7 +48,7 @@ function wp_salt(string $scheme): string
 
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
-require_once dirname(__DIR__) . '/modules/Reviews/RateLimiter.php';
+require_once dirname(__DIR__) . '/modules/reviews/RateLimiter.php';
 
 $limiter = new \Fandoogh\Modules\Reviews\RateLimiter();
 
