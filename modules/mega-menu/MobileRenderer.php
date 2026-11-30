@@ -33,6 +33,7 @@ final class MobileRenderer
         foreach ($terms as $term) {
             $html .= self::descendants($term);
         }
+        unset($GLOBALS['fa_mobile_menu_show_images']);
         return $html . '</nav>';
     }
 
@@ -57,7 +58,7 @@ final class MobileRenderer
         foreach ($terms as $term) {
             $children = Repository::children($term->term_id);
             $link = get_term_link($term);
-            $content = self::image($term) . '<span class="fa-mobile-nav-label">' . esc_html($term->name) . '</span>';
+            $content = (! empty($GLOBALS['fa_mobile_menu_show_images']) ? self::image($term) : '') . '<span class="fa-mobile-nav-label">' . esc_html($term->name) . '</span>';
             if ($children !== []) {
                 $html .= '<li><button type="button" class="fa-mobile-nav-item" data-target="' . esc_attr((string) $term->term_id) . '" data-label="' . esc_attr($term->name) . '"><span class="fa-mobile-nav-item-content">' . $content . '</span><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span></button></li>';
             } elseif (! is_wp_error($link)) {
