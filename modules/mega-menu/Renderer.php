@@ -29,9 +29,10 @@ final class Renderer
         $html .= '</div>';
         $contentId = $instance . '-content';
         $panels = [];
-        foreach ($categories as $category) {
+        foreach ($categories as $index => $category) {
+            if ($index === 0) continue;
             $panelId = $instance . '-panel-' . $category->term_id;
-            $panels[$panelId] = self::panel($category, false, $instance, $settings, $showImages);
+            $panels[$panelId] = self::panel($category, true, $instance, $settings, $showImages);
         }
         $firstPanelId = $instance . '-panel-' . $categories[0]->term_id;
         $firstPanel = self::panel($categories[0], true, $instance, $settings, $showImages);
