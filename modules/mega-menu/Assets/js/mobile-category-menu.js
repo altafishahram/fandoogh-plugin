@@ -18,8 +18,10 @@
     }
 
     var trail = [];
+    var currentItems = [];
 
     function show(items, id) {
+      currentItems = items;
       level.replaceChildren();
       items.forEach(function (item) {
         var li = document.createElement('li');
@@ -72,7 +74,8 @@
       if (!item || !root.contains(item)) return;
       event.preventDefault();
 
-      var node = nodes.get(String(item.dataset.target));
+      var targetId = String(item.dataset.target);
+      var node = currentItems.find(function (entry) { return String(entry.id) === targetId; });
       if (!node || !node.children || !node.children.length) return;
 
       root.querySelectorAll('.fa-mobile-nav-item.is-selected').forEach(function (selected) {
