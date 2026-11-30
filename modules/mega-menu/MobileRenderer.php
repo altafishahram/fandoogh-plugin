@@ -29,7 +29,8 @@ final class MobileRenderer
         $class = trim('fa-mobile-nav ' . ($args['class'] ?? ''));
         $html = '<nav id="' . esc_attr($instance) . '" class="' . esc_attr($class) . '" data-fa-mobile-nav data-home-label="' . esc_attr($home) . '" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '">';
         $html .= '<header class="fa-mobile-nav-header"><button class="fa-mobile-nav-back" type="button" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span><span>' . esc_html__('بازگشت', 'fandoogh') . '</span></button><p class="fa-mobile-nav-crumb">' . esc_html($home) . '</p></header>';
-        $html .= self::level('root', $terms);
+        $showImages = ! empty($args['show_category_images']);
+        $html .= self::level('root', $terms, $showImages);
         foreach ($terms as $term) {
             $html .= self::descendants($term, $showImages);
         }
