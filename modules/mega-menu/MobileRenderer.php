@@ -49,6 +49,9 @@ final class MobileRenderer
         foreach ($terms as $term) {
             $children = Repository::children($term->term_id);
             $link = get_term_link($term);
+            if ($children === [] && is_wp_error($link)) {
+                continue;
+            }
             $items[] = [
                 'id' => (string) $term->term_id,
                 'label' => $term->name,
