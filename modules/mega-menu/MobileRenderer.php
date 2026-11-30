@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types=1);
-
+namespace Fandoogh\Modules\MegaMenu;
 namespace Fandoogh\\Modules\\MegaMenu;
 
 defined('ABSPATH') || exit;
@@ -41,7 +41,7 @@ final class MobileRenderer
     }
 
     /**
-     * @param array<int, \\WP_Term> $terms
+     * @param array<int, \WP_Term> $terms
      * @return array<int, array<string, mixed>>
      */
     private static function tree(array $terms, bool $showImages): array
