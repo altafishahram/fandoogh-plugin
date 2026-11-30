@@ -10,7 +10,7 @@ final class Repository
 {
     public const OPTION_KEY = 'fa_mega_menu_settings';
 
-    /** @var array<int, array<int, \\WP_Term>>|null */
+    /** @var array<int, array<int, \WP_Term>>|null */
     private static ?array $childrenByParent = null;
 
     public static function settings(): array
