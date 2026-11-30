@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\\Elementor\\Tags;
+namespace Fandoogh\Elementor\Tags;
 
-use Elementor\\Controls_Manager;
-use Fandoogh\\Core\\Managers\\ProjectManager;
-use Fandoogh\\Elementor\\BaseTag;
-use Fandoogh\\Projects\\Taxonomy;
+use Elementor\Controls_Manager;
+use Fandoogh\Core\Managers\ProjectManager;
+use Fandoogh\Elementor\BaseTag;
+use Fandoogh\Projects\Taxonomy;
 
 defined('ABSPATH') || exit;
 
@@ -20,7 +20,7 @@ final class ProjectMetaTag extends BaseTag
 
     public function get_title(): string
     {
-        return __('اطلاعات متنی پروژه', 'fandoogh');
+        return __('اطلاعات پروژه', 'fandoogh');
     }
 
     protected function register_controls(): void
@@ -48,12 +48,19 @@ final class ProjectMetaTag extends BaseTag
             return '';
         }
 
+        // Preserve values saved by older Elementor templates.
         return match ((string) $this->setting('field', 'name')) {
             'contractor' => ProjectManager::contractor($id),
             'description' => ProjectManager::excerpt($id),
             'address' => ProjectManager::address($id),
             'product_categories' => $this->names($id, 'product_cat', ProjectManager::categories($id)),
             'project_categories' => $this->names($id, Taxonomy::NAME, []),
+            'image' => (string) get_the_post_thumbnail_url($id, 'full'),
+            'video' => ProjectManager::video($id),
+            'gallery' => implode(', ', array_filter(array_map(
+                static fn ($imageId) => wp_get_attachment_image_url((int) $imageId, 'full'),
+                ProjectManager::gallery($id)
+            ))),
             default => ProjectManager::title($id),
         };
     }
@@ -69,7 +76,7 @@ final class ProjectMetaTag extends BaseTag
         }
 
         return implode('، ', array_filter(array_map(
-            static fn ($term) => $term instanceof \\WP_Term ? $term->name : '',
+            static fn ($term) => $term instanceof \WP_Term ? $term->name : '',
             $terms
         )));
     }
