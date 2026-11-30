@@ -21,12 +21,13 @@ final class Renderer
         $interaction = in_array($args['interaction_mode'] ?? '', ['hover', 'click'], true) ? $args['interaction_mode'] : $settings['interaction_mode'];
         $instance = wp_unique_id('fa-mega-');
         $class = trim('fa-mega-wrapper ' . ($args['class'] ?? ''));
-        $html = '<div class="' . esc_attr($class) . '" data-fa-mega-menu data-interaction-mode="' . esc_attr($interaction) . '" style="' . Service::cssVariables($settings, (array) ($args['styles'] ?? [])) . '">';
+        $showImages = ! empty($args['show_category_images']);
+        $html = '<div class="' . esc_attr($class) . '" data-fa-mega-menu data-interaction-mode="' . esc_attr($interaction) . '" data-show-category-images="' . ($showImages ? '1' : '0') . '">';
         $html .= '<button type="button" class="fa-mega-trigger" aria-expanded="false" aria-controls="' . esc_attr($instance . '-dropdown') . '"><span class="dashicons ' . esc_attr($icon) . '" aria-hidden="true"></span><span>' . esc_html((string) $button) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
         $html .= '<div id="' . esc_attr($instance . '-dropdown') . '" class="fa-mega-dropdown" aria-hidden="true"><button type="button" class="fa-mega-close" aria-label="' . esc_attr__('بستن مگا منو', 'fandoogh') . '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button><div class="fa-mega-sidebar" role="tablist" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '">';
-        foreach ($categories as $index => $category) $html .= self::categoryTab($category, $index === 0, $instance);
+        foreach ($categories as $index => $category) $html .= self::categoryTab($category, $index === 0, $instance, $showImages);
         $html .= '</div><div class="fa-mega-content">';
-        foreach ($categories as $index => $category) $html .= self::panel($category, $index === 0, $instance, $settings);
+        foreach ($categories as $index => $category) $html .= self::panel($category, $index === 0, $instance, $settings, $showImages);
         return $html . '</div></div></div>';
     }
 
@@ -43,8 +44,8 @@ final class Renderer
 
     private static function categoryTab(\WP_Term $term, bool $active, string $instance): string
     {
-        $icon = Repository::imageUrl($term->term_id);
-        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '<span class="dashicons dashicons-category" aria-hidden="true"></span>';
+        $icon = $showImages ? Repository::imageUrl($term->term_id) : '';
+        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '';
         return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-panel-' . $term->term_id) . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
     }
 
@@ -56,21 +57,23 @@ final class Renderer
         $html .= '<header class="fa-mega-panel-header"><h3>' . esc_html($term->name) . '</h3>' . ($url !== '' ? '<a href="' . esc_url($url) . '">' . esc_html__('مشاهده همه', 'fandoogh') . '<span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span></a>' : '') . '</header>';
         $children = Repository::children($term->term_id);
         if ($children === []) $html .= '<p class="fa-mega-empty">' . esc_html__('این دسته‌بندی زیر‌دسته‌ای ندارد.', 'fandoogh') . '</p>';
-        else { $html .= '<div class="fa-mega-subcat-grid">'; foreach ($children as $child) $html .= self::childCard($child); $html .= '</div>'; }
+        else { $html .= '<div class="fa-mega-subcat-grid">'; foreach ($children as $child) $html .= self::childCard($child, $showImages); $html .= '</div>'; }
         return $html . self::banner($term, $url, $settings) . '</section>';
     }
 
     private static function childCard(\WP_Term $term): string
     {
         $link = get_term_link($term); if (is_wp_error($link)) return '';
-        $image = Repository::imageUrl($term->term_id);
-        $media = $image !== '' ? '<img src="' . esc_url($image) . '" alt="" loading="lazy">' : '<span class="dashicons dashicons-tag" aria-hidden="true"></span>';
-        return '<a href="' . esc_url($link) . '" class="fa-mega-subcat-item"><span class="fa-mega-subcat-icon">' . $media . '</span><span class="fa-mega-subcat-text"><strong>' . esc_html($term->name) . '</strong><small>' . esc_html(sprintf(_n('%s محصول', '%s محصول', $term->count, 'fandoogh'), number_format_i18n($term->count))) . '</small></span></a>';
+        $image = $showImage ? Repository::imageUrl($term->term_id) : '';
+        $media = $image !== '' ? '<img src="' . esc_url($image) . '" alt="" loading="lazy" decoding="async">' : '';
+        $mediaHtml = $showImage ? '<span class="fa-mega-subcat-icon">' . $media . '</span>' : '';
+        return '<a href="' . esc_url($link) . '" class="fa-mega-subcat-item">' . $mediaHtml . '<span class="fa-mega-subcat-text"><strong>' . esc_html($term->name) . '</strong><small>' . esc_html(sprintf(_n('%s محصول', '%s محصول', $term->count, 'fandoogh'), number_format_i18n($term->count))) . '</small></span></a>';
     }
 
     private static function banner(\WP_Term $term, string $fallbackUrl, array $settings): string
     {
         $banner = $settings['banners'][$term->term_id] ?? [];
+        if (empty($banner['enabled'])) return '';
         if (($banner['type'] ?? '') === 'image' && ! empty($banner['image_id'])) {
             $image = wp_get_attachment_image((int) $banner['image_id'], 'medium_large', false, ['loading' => 'lazy']);
             if ($image) return '<div class="fa-mega-banner fa-mega-banner-image">' . $image . '</div>';
