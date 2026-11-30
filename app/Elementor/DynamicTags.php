@@ -2,34 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\\Elementor;
+namespace Fandoogh\Elementor;
 
 defined('ABSPATH') || exit;
 
-use Elementor\\Core\\DynamicTags\\Manager;
-use Fandoogh\\Elementor\\Tags\\AverageRatingTag;
-use Fandoogh\\Elementor\\Tags\\CustomerName;
-use Fandoogh\\Elementor\\Tags\\CustomerProductCategories;
-use Fandoogh\\Elementor\\Tags\\CustomerAddress;
-use Fandoogh\\Elementor\\Tags\\CustomerCategories;
-use Fandoogh\\Elementor\\Tags\\CustomerDescription;
-use Fandoogh\\Elementor\\Tags\\CustomerGallery;
-use Fandoogh\\Elementor\\Tags\\CustomerImage;
-use Fandoogh\\Elementor\\Tags\\CustomerVideo;
-use Fandoogh\\Elementor\\Tags\\ProjectGalleryTag;
-use Fandoogh\\Elementor\\Tags\\ProjectImageTag;
-use Fandoogh\\Elementor\\Tags\\ProjectMetaTag;
-use Fandoogh\\Elementor\\Tags\\ProjectVideoTag;
-use Fandoogh\\Elementor\\Tags\\DescriptionTag;
-use Fandoogh\\Elementor\\Tags\\FaqTag;
-use Fandoogh\\Elementor\\Tags\\ProductFaqTag;
-use Fandoogh\\Elementor\\Tags\\ProductReasonTag;
-use Fandoogh\\Elementor\\Tags\\ReviewCountTag;
-use Fandoogh\\Elementor\\Tags\\ReviewListTag;
-use Fandoogh\\Elementor\\Tags\\VideoGalleryTag;
-use Fandoogh\\Elementor\\Tags\\VideoPosterTag;
-use Fandoogh\\Elementor\\Tags\\VideoUrlTag;
-use Fandoogh\\Managers\\ModuleManager;
+use Elementor\Core\DynamicTags\Manager;
+use Fandoogh\Elementor\Tags\AverageRatingTag;
+use Fandoogh\Elementor\Tags\CustomerName;
+use Fandoogh\Elementor\Tags\CustomerProductCategories;
+use Fandoogh\Elementor\Tags\CustomerAddress;
+use Fandoogh\Elementor\Tags\CustomerCategories;
+use Fandoogh\Elementor\Tags\CustomerDescription;
+use Fandoogh\Elementor\Tags\CustomerGallery;
+use Fandoogh\Elementor\Tags\CustomerImage;
+use Fandoogh\Elementor\Tags\CustomerVideo;
+use Fandoogh\Elementor\Tags\ProjectGalleryTag;
+use Fandoogh\Elementor\Tags\ProjectImageTag;
+use Fandoogh\Elementor\Tags\ProjectMetaTag;
+use Fandoogh\Elementor\Tags\ProjectVideoTag;
+use Fandoogh\Elementor\Tags\DescriptionTag;
+use Fandoogh\Elementor\Tags\FaqTag;
+use Fandoogh\Elementor\Tags\ProductFaqTag;
+use Fandoogh\Elementor\Tags\ProductReasonTag;
+use Fandoogh\Elementor\Tags\ReviewCountTag;
+use Fandoogh\Elementor\Tags\ReviewListTag;
+use Fandoogh\Elementor\Tags\VideoGalleryTag;
+use Fandoogh\Elementor\Tags\VideoPosterTag;
+use Fandoogh\Elementor\Tags\VideoUrlTag;
+use Fandoogh\Managers\ModuleManager;
 
 final class DynamicTags
 {
