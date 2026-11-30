@@ -46,11 +46,27 @@ final class Repository
     /** @return array<int, \WP_Term> */
     public static function children(int $termId): array
     {
-        $terms = get_terms([
-            'taxonomy' => 'product_cat', 'parent' => $termId, 'hide_empty' => true,
-            'orderby' => 'menu_order', 'order' => 'ASC',
-        ]);
-        return is_wp_error($terms) ? [] : $terms;
+        if (self::$childrenByParent === null) {
+            self::$childrenByParent = [];
+            $terms = get_terms([
+                'taxonomy' => 'product_cat',
+                'hide_empty' => true,
+                'orderby' => 'menu_order',
+                'order' => 'ASC',
+            ]);
+
+            if (is_wp_error($terms)) {
+                return [];
+            }
+
+            foreach ($terms as $term) {
+                if ($term instanceof \WP_Term) {
+                    self::$childrenByParent[(int) $term->parent][] = $term;
+                }
+            }
+        }
+
+        return self::$childrenByParent[$termId] ?? [];
     }
 
     public static function imageUrl(int $termId): string
