@@ -21,6 +21,7 @@ final class MobileElementorWidget extends Widget
     {
         $this->start_controls_section('content', ['label' => __('محتوا', 'fandoogh')]);
         $this->add_control('home_label', ['label' => __('عنوان خانه در مسیر', 'fandoogh'), 'type' => Controls_Manager::TEXT, 'default' => __('خانه', 'fandoogh')]);
+        $this->add_control('show_category_images', ['label' => __('نمایش تصاویر دسته‌بندی', 'fandoogh'), 'type' => Controls_Manager::SWITCHER, 'label_on' => __('نمایش', 'fandoogh'), 'label_off' => __('عدم نمایش', 'fandoogh'), 'return_value' => 'yes', 'default' => '']);
         $this->add_control('category_ids', ['label' => __('دسته‌های اصلی نمایشی', 'fandoogh'), 'type' => Controls_Manager::SELECT2, 'multiple' => true, 'options' => self::categoryOptions(), 'description' => __('خالی بگذارید تا انتخاب پنل افزونه استفاده شود.', 'fandoogh')]);
         $this->end_controls_section();
 
@@ -48,6 +49,7 @@ final class MobileElementorWidget extends Widget
         echo MobileRenderer::render([
             'home_label' => sanitize_text_field((string) ($settings['home_label'] ?? '')),
             'category_ids' => array_values(array_filter(array_map('absint', (array) ($settings['category_ids'] ?? [])))),
+            'show_category_images' => ($settings['show_category_images'] ?? '') === 'yes',
         ]);
     }
 
