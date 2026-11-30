@@ -70,16 +70,12 @@ final class MobileRenderer
 
     private static function image(\WP_Term $term): string
     {
-        $imageId = absint(get_term_meta($term->term_id, 'thumbnail_id', true));
-        if ($imageId === 0) {
+        $imageUrl = Repository::imageUrl($term->term_id);
+        if ($imageUrl === '') {
             return '';
         }
 
-        $image = wp_get_attachment_image($imageId, 'thumbnail', false, [
-            'class' => 'fa-mobile-nav-image',
-            'alt' => $term->name,
-            'loading' => 'lazy',
-        ]);
-        return $image ? '<span class="fa-mobile-nav-image-wrap">' . $image . '</span>' : '';
+        $image = '<img src="' . esc_url($imageUrl) . '" class="fa-mobile-nav-image" alt="' . esc_attr($term->name) . '" loading="lazy" decoding="async">';
+        return '<span class="fa-mobile-nav-image-wrap">' . $image . '</span>';
     }
 }
