@@ -36,7 +36,7 @@ final class MobileRenderer
         return $html . '</nav>';
     }
 
-    private static function descendants(\WP_Term $term): string
+    private static function descendants(\WP_Term $term, bool $showImages): string
     {
         $children = Repository::children($term->term_id);
         if ($children === []) {
