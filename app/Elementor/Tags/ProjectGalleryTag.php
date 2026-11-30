@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\\Elementor\\Tags;
+namespace Fandoogh\Elementor\Tags;
 
-use Elementor\\Modules\\DynamicTags\\Module;
-use Fandoogh\\Core\\Managers\\ProjectManager;
-use Fandoogh\\Elementor\\BaseTag;
+use Elementor\Modules\DynamicTags\Module;
+use Fandoogh\Core\Managers\ProjectManager;
+use Fandoogh\Elementor\BaseTag;
 
 defined('ABSPATH') || exit;
 
