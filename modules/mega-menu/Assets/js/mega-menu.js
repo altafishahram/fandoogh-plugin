@@ -24,9 +24,18 @@
     closeButton.addEventListener('click', function () { close(); trigger.focus(); });
     tabs.forEach(function (tab) { tab.addEventListener('click', function () { activate(tab); }); tab.addEventListener('mouseenter', function () { if (supportsHover()) activate(tab); }); });
     root.addEventListener('keydown', function (event) { if (event.key === 'Escape') { close(); trigger.focus(); } });
-    document.addEventListener('click', function (event) { if (!root.contains(event.target)) close(); });
   }
   function boot(scope) { (scope || document).querySelectorAll('[data-fa-mega-menu]').forEach(init); }
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-fa-mega-menu]')) return;
+    document.querySelectorAll('[data-fa-mega-menu].is-open').forEach(function (root) {
+      root.classList.remove('is-open');
+      var trigger = root.querySelector('.fa-mega-trigger');
+      var dropdown = root.querySelector('.fa-mega-dropdown');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (dropdown) dropdown.setAttribute('aria-hidden', 'true');
+    });
+  });
   document.addEventListener('DOMContentLoaded', function () { boot(); });
   window.addEventListener('elementor/frontend/init', function () { if (window.elementorFrontend) elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) { boot($scope[0]); }); });
 }());
