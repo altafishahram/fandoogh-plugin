@@ -113,6 +113,8 @@ $admin->saveUser(5);
 check(Access::isPartner(), 'Site administrator can approve an editable customer');
 unset($_POST['fa_is_partner']); $admin->saveUser(5);
 check(!Access::isPartner(), 'Site administrator can revoke partner status');
+$permissions = ['manage_options' => true, 'edit_user' => false];
+check(!Access::canManage(5), 'Site administrator still needs permission to edit the target account');
 $permissions = ['manage_woocommerce' => true, 'edit_user' => false];
 check(!Access::canManage(5), 'Manage WooCommerce alone cannot bypass edit-user restrictions');
 $permissions = ['edit_post' => true];
