@@ -10,7 +10,7 @@ final class Frontend
 {
     public function boot(): void
     {
-        add_action('wp_enqueue_scripts', [$this, 'registerAssets']);
+        add_action('wp_enqueue_scripts', [$this, 'registerAssets'], 5);
     }
 
     public function registerAssets(): void
