@@ -16,7 +16,10 @@ use Fandoogh\Elementor\Tags\CustomerDescription;
 use Fandoogh\Elementor\Tags\CustomerGallery;
 use Fandoogh\Elementor\Tags\CustomerImage;
 use Fandoogh\Elementor\Tags\CustomerVideo;
+use Fandoogh\Elementor\Tags\ProjectGalleryTag;
+use Fandoogh\Elementor\Tags\ProjectImageTag;
 use Fandoogh\Elementor\Tags\ProjectMetaTag;
+use Fandoogh\Elementor\Tags\ProjectVideoTag;
 use Fandoogh\Elementor\Tags\DescriptionTag;
 use Fandoogh\Elementor\Tags\FaqTag;
 use Fandoogh\Elementor\Tags\ProductFaqTag;
@@ -45,24 +48,12 @@ final class DynamicTags
 
     public function register(Manager $manager): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Register Group
-        |--------------------------------------------------------------------------
-        */
-
         $manager->register_group(
             'fa',
             [
                 'title' => __('Fandoogh', 'fandoogh'),
             ]
         );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Register Tags
-        |--------------------------------------------------------------------------
-        */
 
         $tags = [];
 
@@ -107,12 +98,13 @@ final class DynamicTags
 
         if ($this->modules->enabled('projects')) {
             $tags[] = ProjectMetaTag::class;
+            $tags[] = ProjectImageTag::class;
+            $tags[] = ProjectVideoTag::class;
+            $tags[] = ProjectGalleryTag::class;
         }
 
         foreach ($tags as $tag) {
-            $manager->register(
-                new $tag()
-            );
+            $manager->register(new $tag());
         }
     }
 }
