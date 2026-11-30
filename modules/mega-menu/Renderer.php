@@ -14,6 +14,7 @@ final class Renderer
         $settings = Service::settings();
         $categories = Repository::parentCategories(true, self::categoryIds($settings, $args));
         if ($categories === []) return '';
+        Frontend::enqueue();
         $button = ($args['button_text'] ?? '') !== '' ? $args['button_text'] : $settings['button_text'];
         $icon = $args['button_icon'] ?? $settings['button_icon'];
         $icon = array_key_exists($icon, Service::buttonIcons()) ? $icon : $settings['button_icon'];
