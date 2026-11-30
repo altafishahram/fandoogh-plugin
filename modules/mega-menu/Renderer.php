@@ -44,7 +44,7 @@ final class Renderer
     private static function categoryTab(\WP_Term $term, bool $active, string $instance): string
     {
         $icon = Repository::imageUrl($term->term_id);
-        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" class="fa-mega-cat-icon">' : '<span class="dashicons dashicons-category" aria-hidden="true"></span>';
+        $image = $icon !== '' ? '<img src="' . esc_url($icon) . '" alt="" loading="lazy" decoding="async" class="fa-mega-cat-icon">' : '<span class="dashicons dashicons-category" aria-hidden="true"></span>';
         return '<button type="button" class="fa-mega-cat' . ($active ? ' is-active' : '') . '" role="tab" aria-selected="' . ($active ? 'true' : 'false') . '" aria-controls="' . esc_attr($instance . '-panel-' . $term->term_id) . '" data-panel="' . esc_attr($instance . '-panel-' . $term->term_id) . '">' . $image . '<span>' . esc_html($term->name) . '</span></button>';
     }
 
