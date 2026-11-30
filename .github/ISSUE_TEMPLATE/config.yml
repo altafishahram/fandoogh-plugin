@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: گزارش آسیب‌پذیری امنیتی
+    url: https://github.com/altafishahram/fandoogh-plugin/security
+    about: جزئیات آسیب‌پذیری را در Issue عمومی منتشر نکنید؛ از مسیر خصوصی امنیتی استفاده کنید، اگر در مخزن فعال است.
