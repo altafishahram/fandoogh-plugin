@@ -13,6 +13,9 @@ final class Repository
     /** @var array<int, array<int, \WP_Term>>|null */
     private static ?array $childrenByParent = null;
 
+    /** @var array<int, string> */
+    private static array $imageUrls = [];
+
     public static function settings(): array
     {
         $settings = get_option(self::OPTION_KEY, []);
@@ -71,7 +74,15 @@ final class Repository
 
     public static function imageUrl(int $termId): string
     {
-        $id = absint(get_term_meta($termId, 'thumbnail_id', true));
-        return $id ? (string) wp_get_attachment_image_url($id, 'thumbnail') : '';
+        if (array_key_exists($termId, self::$imageUrls)) {
+            return self::$imageUrls[$termId];
+        }
+
+        $attachmentId = absint(get_term_meta($termId, 'thumbnail_id', true));
+        self::$imageUrls[$termId] = $attachmentId
+            ? (string) wp_get_attachment_image_url($attachmentId, 'thumbnail')
+            : '';
+
+        return self::$imageUrls[$termId];
     }
 }
