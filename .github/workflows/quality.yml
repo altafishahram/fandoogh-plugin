@@ -35,6 +35,7 @@ jobs:
           php tests/autoloader.php
           php tests/reviews-rate-limiter.php
           php tests/partner-pricing.php
+          php tests/mega-menu-repository.php
 
   php-lint:
     name: PHP syntax check
