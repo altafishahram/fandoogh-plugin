@@ -54,6 +54,9 @@ describe('mobile category menu', () => {
     expect(level.children).toHaveLength(2);
     expect(root.querySelectorAll('.fa-mobile-nav-level')).toHaveLength(1);
     expect(level.querySelector('img').loading).toBe('lazy');
+    expect(level.querySelector('li').querySelectorAll('span')).toHaveLength(2);
+    expect(level.querySelector('li').querySelector('.fa-mobile-nav-item-content')).toBeNull();
+    expect(level.querySelector('li').querySelector('.fa-mobile-nav-image-wrap')).toBeNull();
 
     level.querySelector('[data-target="10"]').click();
 
