@@ -32,11 +32,12 @@ describe('mobile category menu', () => {
           <button class="fa-mobile-nav-back" type="button" hidden>بازگشت</button>
           <p class="fa-mobile-nav-crumb">خانه</p>
         </header>
+        <script type="application/json" class="fa-mobile-nav-tree-data"></script>
         <ul class="fa-mobile-nav-level" data-level="root"></ul>
       </nav>`;
 
     root = document.querySelector('[data-fa-mobile-nav]');
-    root.dataset.tree = JSON.stringify(tree);
+    root.querySelector('.fa-mobile-nav-tree-data').textContent = JSON.stringify(tree);
 
     await import('../../modules/mega-menu/Assets/js/mobile-category-menu.js');
     document.dispatchEvent(new Event('DOMContentLoaded'));
