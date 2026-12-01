@@ -8,6 +8,9 @@ defined('ABSPATH') || exit;
 
 final class SharedData
 {
+    /** @var array<string, string> */
+    private static array $payloadIds = [];
+
     /** @var array<string, bool> */
     private static array $emitted = [];
 
@@ -16,12 +19,24 @@ final class SharedData
      */
     public static function register(array $categoryIds, bool $showImages, array $settings): array
     {
+        $categoryIds = array_values(array_unique(array_filter(array_map('absint', $categoryIds))));
+        sort($categoryIds);
+
+        $cacheKey = hash('sha256', serialize([
+            $categoryIds,
+            $showImages,
+            $settings['banners'] ?? [],
+        ]));
+        if (isset(self::$payloadIds[$cacheKey])) {
+            return ['id' => self::$payloadIds[$cacheKey], 'script' => ''];
+        }
+
         $terms = Repository::parentCategories(true, $categoryIds);
         if ($terms === []) {
             return ['id' => '', 'script' => ''];
         }
 
-        $items = self::buildItems($terms, $showImages, $settings, true);
+        $items = self::buildItems($terms, $showImages, $settings, true, 0);
         if ($items === []) {
             return ['id' => '', 'script' => ''];
         }
@@ -32,6 +47,7 @@ final class SharedData
         }
 
         $id = 'fa-menu-data-' . substr(hash('sha256', $json), 0, 16);
+        self::$payloadIds[$cacheKey] = $id;
         if (isset(self::$emitted[$id])) {
             return ['id' => $id, 'script' => ''];
         }
@@ -46,14 +62,14 @@ final class SharedData
      * @param array<int, \WP_Term> $terms
      * @return array<int, array<string, mixed>>
      */
-    private static function buildItems(array $terms, bool $showImages, array $settings, bool $topLevel = false): array
+    private static function buildItems(array $terms, bool $showImages, array $settings, bool $topLevel = false, int $depth = 0): array
     {
         $items = [];
 
         foreach ($terms as $term) {
             $link = get_term_link($term);
             $url = is_wp_error($link) ? '' : (string) $link;
-            $children = self::buildItems(Repository::children($term->term_id), $showImages, $settings);
+            $children = self::buildItems(Repository::children($term->term_id), $showImages, $settings, false, $depth + 1);
 
             if ($children === [] && $url === '') {
                 continue;
@@ -63,11 +79,14 @@ final class SharedData
                 'id' => (string) $term->term_id,
                 'label' => (string) $term->name,
                 'url' => $url,
-                'count_label' => sprintf(
+            ];
+
+            if ($depth === 1) {
+                $item['count_label'] = sprintf(
                     _n('%s محصول', '%s محصول', (int) $term->count, 'fandoogh'),
                     number_format_i18n((int) $term->count)
-                ),
-            ];
+                );
+            }
 
             if ($children !== []) {
                 $item['children'] = $children;
