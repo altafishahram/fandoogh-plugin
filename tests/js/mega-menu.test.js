@@ -48,8 +48,14 @@ describe('mega menu', () => {
     const hiddenRoot = root.cloneNode(true);
     delete hiddenRoot.dataset.faMegaReady;
     document.body.appendChild(hiddenRoot);
+    trigger.click();
+    expect(root.classList.contains('is-open')).toBe(true);
+
     desktopMatches = false;
     desktopChange({ matches: false });
+    expect(root.classList.contains('is-open')).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(dropdown.getAttribute('aria-hidden')).toBe('true');
     expect(hiddenRoot.dataset.faMegaReady).toBeUndefined();
 
     desktopMatches = true;
