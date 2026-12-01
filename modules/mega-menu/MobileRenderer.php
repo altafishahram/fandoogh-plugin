@@ -52,13 +52,29 @@ final class MobileRenderer
             if ($children === [] && is_wp_error($link)) {
                 continue;
             }
-            $items[] = [
+            $item = [
                 'id' => (string) $term->term_id,
                 'label' => $term->name,
-                'url' => $children === [] && ! is_wp_error($link) ? (string) $link : '',
-                'image' => $showImages ? Repository::imageUrl($term->term_id) : '',
-                'children' => $children !== [] ? self::tree($children, $showImages) : [],
             ];
+
+            $nested = $children !== [] ? self::tree($children, $showImages) : [];
+            if ($nested !== []) {
+                $item['children'] = $nested;
+            } else {
+                if (is_wp_error($link)) {
+                    continue;
+                }
+                $item['url'] = (string) $link;
+            }
+
+            if ($showImages) {
+                $image = Repository::imageUrl($term->term_id);
+                if ($image !== '') {
+                    $item['image'] = $image;
+                }
+            }
+
+            $items[] = $item;
         }
         return $items;
     }
