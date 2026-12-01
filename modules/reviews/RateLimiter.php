@@ -20,7 +20,7 @@ final class RateLimiter
             $ip = 'unknown';
         }
 
-        $lockKey = '_fa_review_rate_lock_' . $this->hash($termId . '|' . $ip);
+        $lockKey = '_fa_review_rate_lock_' . $this->hash($ip);
 
         if (! $this->acquireLock($lockKey)) {
             return new \WP_Error(
@@ -31,7 +31,7 @@ final class RateLimiter
 
         try {
             $emailKey = $this->key('email', $termId, strtolower($email), $ip);
-            $ipKey = $this->key('ip', $termId, $ip);
+            $ipKey = $this->key('ip', 0, $ip);
 
             $emailAttempts = (int) get_transient($emailKey);
             $ipAttempts = (int) get_transient($ipKey);
