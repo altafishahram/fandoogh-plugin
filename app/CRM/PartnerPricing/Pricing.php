@@ -31,7 +31,7 @@ final class Pricing
     }
 
     /** Empty is unset; zero is a valid explicitly configured price. */
-    public static function amount(\\WC_Product $product): ?string
+    public static function amount(\WC_Product $product): ?string
     {
         if (! $product->is_type(['simple', 'variation'])) {
             return null;
@@ -43,7 +43,7 @@ final class Pricing
         return (string) $value;
     }
 
-    public function price($price, \\WC_Product $product)
+    public function price($price, \WC_Product $product)
     {
         if (! self::active() || $product->get_price('edit') === '') {
             return $price;
