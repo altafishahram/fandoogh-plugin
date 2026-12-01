@@ -27,12 +27,13 @@ final class ReviewProxyManager
                 $proxy instanceof \WP_Post
                 && $proxy->post_type === ContentTypes::REVIEW_PROXY
             ) {
-                // Older proxy posts were created without comment support and
-                // therefore inherited WordPress's default closed status.
-                if ($proxy->comment_status !== 'open') {
+                // Proxy posts are internal comment containers. Keep the native
+                // WordPress comment endpoints closed; the plugin writes reviews
+                // directly through wp_new_comment() and does not need them open.
+                if ($proxy->comment_status !== 'closed') {
                     wp_update_post([
                         'ID' => $proxyId,
-                        'comment_status' => 'open',
+                        'comment_status' => 'closed',
                     ]);
                 }
 
@@ -58,7 +59,7 @@ final class ReviewProxyManager
             [
                 'post_type' => ContentTypes::REVIEW_PROXY,
                 'post_status' => 'publish',
-                'comment_status' => 'open',
+                'comment_status' => 'closed',
                 'post_title' => sprintf(
                     'Review Proxy #%d - %s',
                     $termId,
