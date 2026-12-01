@@ -85,8 +85,8 @@ $GLOBALS['fa_test_settings'] = [
     ],
 ];
 
-$mobile = \\Fandoogh\\Modules\\MegaMenu\\MobileRenderer::render(['show_category_images' => true]);
-$desktop = \\Fandoogh\\Modules\\MegaMenu\\Renderer::render(['show_category_images' => true]);
+$mobile = \Fandoogh\\Modules\\MegaMenu\\MobileRenderer::render(['show_category_images' => true]);
+$desktop = \Fandoogh\\Modules\\MegaMenu\\Renderer::render(['show_category_images' => true]);
 preg_match('/data-fa-mega-data-id="([^"]+)"/', $desktop, $desktopId);
 preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
