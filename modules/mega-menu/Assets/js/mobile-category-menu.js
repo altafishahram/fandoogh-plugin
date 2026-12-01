@@ -115,7 +115,12 @@
     (scope || document).querySelectorAll('[data-fa-mobile-nav]').forEach(init);
   }
 
-  document.addEventListener('DOMContentLoaded', function () { boot(); });
+  function onReady() { boot(); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady, { once: true });
+  } else {
+    boot();
+  }
   mobileViewport.addEventListener('change', function (event) {
     if (event.matches) boot();
   });
