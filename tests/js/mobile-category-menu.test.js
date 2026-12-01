@@ -48,8 +48,8 @@ describe('mobile category menu', () => {
     root = document.querySelector('[data-fa-mobile-nav]');
     document.getElementById('shared-mobile-data').textContent = JSON.stringify(tree);
 
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
     await import('../../modules/mega-menu/Assets/js/mobile-category-menu.js');
-    document.dispatchEvent(new Event('DOMContentLoaded'));
 
     level = root.querySelector('.fa-mobile-nav-level');
     back = root.querySelector('.fa-mobile-nav-back');

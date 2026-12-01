@@ -212,7 +212,12 @@
     });
   });
 
-  document.addEventListener('DOMContentLoaded', function () { boot(); });
+  function onReady() { boot(); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady, { once: true });
+  } else {
+    boot();
+  }
   desktopViewport.addEventListener('change', function (event) {
     if (event.matches) boot();
   });

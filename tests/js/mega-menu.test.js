@@ -31,8 +31,8 @@ describe('mega menu', () => {
         </section>
       </nav>`;
 
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
     await import('../../modules/mega-menu/Assets/js/mega-menu.js');
-    document.dispatchEvent(new Event('DOMContentLoaded'));
 
     root = document.querySelector('[data-fa-mega-menu]');
     trigger = root.querySelector('.fa-mega-trigger');
