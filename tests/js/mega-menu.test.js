@@ -87,6 +87,9 @@ describe('mega menu', () => {
     firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     expect(secondTab.classList.contains('is-active')).toBe(true);
     expect(secondTab.tabIndex).toBe(0);
+
+    secondTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(firstTab.classList.contains('is-active')).toBe(true);
   });
 
   it('builds category tabs and panels from the shared category payload', () => {
