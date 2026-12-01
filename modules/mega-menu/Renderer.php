@@ -75,11 +75,18 @@ final class Renderer
 
     private static function childCard(\WP_Term $term, bool $showImage): string
     {
-        $link = get_term_link($term); if (is_wp_error($link)) return '';
+        $link = get_term_link($term);
+        if (is_wp_error($link)) return '';
+
         $image = $showImage ? Repository::imageUrl($term->term_id) : '';
-        $media = $image !== '' ? '<img src="' . esc_url($image) . '" alt="" loading="lazy" decoding="async">' : '';
-        $mediaHtml = $showImage ? '<span class="fa-mega-subcat-icon">' . $media . '</span>' : '';
-        return '<a href="' . esc_url($link) . '" class="fa-mega-subcat-item">' . $mediaHtml . '<span class="fa-mega-subcat-text"><strong>' . esc_html($term->name) . '</strong><small>' . esc_html(sprintf(_n('%s محصول', '%s محصول', $term->count, 'fandoogh'), number_format_i18n($term->count))) . '</small></span></a>';
+        $hasImage = $image !== '';
+        $media = $hasImage
+            ? '<img class="fa-mega-subcat-icon" src="' . esc_url($image) . '" alt="" loading="lazy" decoding="async">'
+            : '';
+
+        return '<a href="' . esc_url($link) . '" class="fa-mega-subcat-item' . ($hasImage ? ' has-image' : '') . '">' . $media
+            . '<strong>' . esc_html($term->name) . '</strong>'
+            . '<small>' . esc_html(sprintf(_n('%s محصول', '%s محصول', $term->count, 'fandoogh'), number_format_i18n($term->count))) . '</small></a>';
     }
 
     private static function banner(\WP_Term $term, string $fallbackUrl, array $settings): string
