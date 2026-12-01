@@ -24,6 +24,7 @@ final class WP_Error
 {
 }
 
+function absint(mixed $value): int { return abs((int) $value); }
 function taxonomy_exists(string $taxonomy): bool { return $taxonomy === 'product_cat'; }
 function get_option(string $key, mixed $default = false): mixed { return $default; }
 function get_terms(array $args): array|WP_Error
