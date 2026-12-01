@@ -9,11 +9,12 @@ describe('mega menu', () => {
   let secondTab;
   let content;
   let desktopMatches = true;
+  let hoverMatches = false;
   let desktopChange;
 
   beforeAll(async () => {
     window.matchMedia = (query) => ({
-      matches: query === '(min-width: 1025px)' ? desktopMatches : false,
+      matches: query === '(min-width: 1025px)' ? desktopMatches : (query === '(hover: hover)' ? hoverMatches : false),
       addEventListener: (event, callback) => {
         if (query === '(min-width: 1025px)') desktopChange = callback;
       },
@@ -77,6 +78,21 @@ describe('mega menu', () => {
     expect(root.classList.contains('is-open')).toBe(false);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(dropdown.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps hover menu open while keyboard focus remains inside', () => {
+    hoverMatches = true;
+    root.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(root.classList.contains('is-open')).toBe(true);
+
+    firstTab.focus();
+    root.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(root.classList.contains('is-open')).toBe(true);
+
+    root.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+    expect(root.classList.contains('is-open')).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    hoverMatches = false;
   });
 
   it('supports vertical tab keyboard navigation and complete ARIA relationships', () => {
