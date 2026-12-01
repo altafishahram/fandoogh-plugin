@@ -57,6 +57,7 @@ use Fandoogh\CRM\PartnerPricing\Admin;
 use Fandoogh\CRM\PartnerPricing\Display;
 function check($condition, $message) { ++$GLOBALS['checks']; if (!$condition) { throw new RuntimeException($message); } }
 $pricing = new Pricing(); $pricing->boot(); $admin = new Admin();
+check(isset($hooks['woocommerce_save_product_variation']) && !isset($hooks['woocommerce_update_product_variation']), 'Variation cache invalidation uses WooCommerce post-save hook');
 $simple = $products[1] = new WC_Product(1); $simple->meta[Pricing::PRICE_META] = '75.50';
 $variation = $products[2] = new WC_Product(2, 'variation', '140', 3); $variation->meta[Pricing::PRICE_META] = '90';
 $users[5][Access::USER_META] = 'yes';
@@ -130,6 +131,7 @@ check(!isset($simple->meta[Pricing::PRICE_META]), 'Blank field deletes override'
 $_POST = ['fa_partner_variation_nonce' => [0 => 'valid:fa_partner_price_variation_2'], 'fa_partner_variation_price' => [0 => '85']];
 $admin->saveVariation($variation, 0);
 check($variation->meta[Pricing::PRICE_META] === '85', 'Independent variation save');
-$pricing->clearVariationCache(2);
-check($cleared === [3], 'Variation edits invalidate parent range cache');
+$saveVariationHook = $hooks['woocommerce_save_product_variation'][0][0];
+$saveVariationHook(2);
+check($cleared === [3], 'WooCommerce variation save invalidates parent range cache');
 echo "Partner pricing: {$checks} checks passed (isolated contracts).\n";
