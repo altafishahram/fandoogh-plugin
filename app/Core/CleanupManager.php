@@ -91,18 +91,33 @@ final class CleanupManager
         } while (count($termIds) === 100);
     }
 
-    /** @return array<int, int> */
-    private function postIds(string $postType): array
+    /**
+     * Stream post IDs in small batches to avoid retaining every customer/project
+     * ID in memory while cleaning up a deleted category or attachment.
+     *
+     * @return \Generator<int, int>
+     */
+    private function postIds(string $postType): \Generator
     {
         global $wpdb;
-        $ids = [];
+
         $lastId = 0;
+
         do {
-            $batch = $wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID > %d ORDER BY ID ASC LIMIT 100", $postType, $lastId));
+            $batch = $wpdb->get_col($wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID > %d ORDER BY ID ASC LIMIT 100",
+                $postType,
+                $lastId
+            ));
             $batch = array_map('absint', $batch);
-            $ids = array_merge($ids, $batch);
-            if ($batch !== []) $lastId = max($batch);
+
+            foreach ($batch as $postId) {
+                yield $postId;
+            }
+
+            if ($batch !== []) {
+                $lastId = max($batch);
+            }
         } while (count($batch) === 100);
-        return $ids;
     }
 }

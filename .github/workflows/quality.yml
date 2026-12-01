@@ -36,6 +36,7 @@ jobs:
           php tests/reviews-rate-limiter.php
           php tests/reviews-repository.php
           php tests/reviews-proxy-manager.php
+          php tests/cleanup-manager.php
           php tests/partner-pricing.php
           php tests/mega-menu-repository.php
           php tests/mega-menu-renderer.php
