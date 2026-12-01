@@ -129,24 +129,25 @@ namespace {
         }
     };
 
-    // Existing proxy posts created by older versions must be reopened.
+    // Existing closed proxy posts remain closed.
     $id = ReviewProxyManager::get(42);
     $check($id === 77, 'An existing proxy ID must be reused.');
-    $check($GLOBALS['posts'][77]->comment_status === 'open', 'An existing closed proxy must be reopened.');
-    $check(count($GLOBALS['updates']) === 1, 'A closed proxy must be updated once.');
+    $check($GLOBALS['posts'][77]->comment_status === 'closed', 'An existing proxy must remain closed to native comment endpoints.');
+    $check($GLOBALS['updates'] === [], 'An already-closed proxy must not be written again.');
 
-    // A proxy that is already open should not be written again.
+    // Proxies opened by an earlier build are closed again.
     $GLOBALS['posts'][77]->comment_status = 'open';
     $GLOBALS['updates'] = [];
     $id = ReviewProxyManager::get(42);
     $check($id === 77, 'An existing open proxy must be reused.');
-    $check($GLOBALS['updates'] === [], 'An already-open proxy must not be updated.');
+    $check($GLOBALS['posts'][77]->comment_status === 'closed', 'An existing open proxy must be closed again.');
+    $check(count($GLOBALS['updates']) === 1, 'An open proxy must be updated once.');
 
     // New proxy posts must explicitly allow comments regardless of global defaults.
     $GLOBALS['termMeta'][43] = 0;
     $id = ReviewProxyManager::get(43);
     $check($id === 90, 'A missing proxy must be created.');
-    $check(($GLOBALS['inserted'][0]['comment_status'] ?? '') === 'open', 'A new proxy must be created with comments open.');
+    $check(($GLOBALS['inserted'][0]['comment_status'] ?? '') === 'closed', 'A new proxy must be created with native comments closed.');
     $check(($GLOBALS['termMeta'][43] ?? 0) === 90, 'The new proxy ID must be stored on the category.');
 
     // A stale term-meta reference to a different post type must not be reused.
