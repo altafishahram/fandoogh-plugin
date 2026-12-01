@@ -32,14 +32,15 @@ function get_terms(array $args): array|WP_Error
     $parent = new WP_Term(10, 0, 'دسته اصلی');
     $child = new WP_Term(11, 10, 'زیر دسته', 7);
     $grandchild = new WP_Term(12, 11, 'زیر دسته عمیق', 5);
-    return ($args['parent'] ?? null) === 0 ? [$parent] : [$child, $grandchild];
+    $unsafe = new WP_Term(13, 11, 'لینک نامعتبر', 1);
+    return ($args['parent'] ?? null) === 0 ? [$parent] : [$child, $grandchild, $unsafe];
 }
 function is_wp_error(mixed $value): bool { return $value instanceof WP_Error; }
 $GLOBALS['fa_test_term_link_calls'] = 0;
 function get_term_link(WP_Term $term): string
 {
     $GLOBALS['fa_test_term_link_calls']++;
-    return 'https://example.test/category/' . $term->term_id;
+    return $term->term_id === 13 ? 'javascript:alert(1)' : 'https://example.test/category/' . $term->term_id;
 }
 function get_term_meta(int $termId, string $key, bool $single = false): int { return $termId === 11 ? 101 : 0; }
 function wp_get_attachment_image_url(int $attachmentId, string $size): string { return 'https://example.test/image.jpg'; }
@@ -47,6 +48,7 @@ function wp_unique_id(string $prefix = ''): string { static $id = 0; return $pre
 function esc_attr(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_html(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_url(string $value): string { return $value; }
+function esc_url_raw(string $value): string { return preg_match('#^https?://#i', $value) ? $value : ''; }
 function esc_attr__(string $value, string $domain = ''): string { return $value; }
 function esc_html__(string $value, string $domain = ''): string { return $value; }
 function __(string $value, string $domain = ''): string { return $value; }
@@ -77,7 +79,7 @@ preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
     throw new RuntimeException('Desktop and mobile renderers with matching settings should reference the same payload.');
 }
-if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 3 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 1) {
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 4 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 1) {
     throw new RuntimeException('Matching widgets should reuse the built payload without repeating category URL or JSON work.');
 }
 if (substr_count($desktop . $mobile, 'class="fa-menu-shared-data"') !== 1) {
@@ -101,6 +103,9 @@ if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || ($paylo
 if (isset($payload[0]['children'][0]['children'][0]['count_label'])) {
     throw new RuntimeException('Product count labels should not be duplicated for deeper mobile-only levels.');
 }
+if (isset($payload[0]['children'][0]['children'][1])) {
+    throw new RuntimeException('Unsafe category URLs should be rejected before entering the shared payload.');
+}
 if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.jpg') {
     throw new RuntimeException('The shared payload should preserve category image URLs when images are enabled.');
 }
@@ -108,7 +113,7 @@ if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.
 $withoutImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => false]);
 preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $withoutImage, $withoutImageMatch);
 $withoutImagePayload = json_decode($withoutImageMatch[1] ?? '', true);
-if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 6 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 2) {
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 8 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 2) {
     throw new RuntimeException('A different image setting should build and encode its own payload once.');
 }
 if (isset($withoutImagePayload[0]['children'][0]['image'])) {
