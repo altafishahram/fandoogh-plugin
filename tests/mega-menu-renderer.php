@@ -54,25 +54,45 @@ function wp_enqueue_script(string $handle): void {}
 require dirname(__DIR__) . '/modules/mega-menu/Repository.php';
 require dirname(__DIR__) . '/modules/mega-menu/Service.php';
 require dirname(__DIR__) . '/modules/mega-menu/Frontend.php';
+require dirname(__DIR__) . '/modules/mega-menu/SharedData.php';
 require dirname(__DIR__) . '/modules/mega-menu/Renderer.php';
+require dirname(__DIR__) . '/modules/mega-menu/MobileRenderer.php';
 
-$withImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => true]);
-if (! str_contains($withImage, 'class="fa-mega-subcat-item has-image"')) {
-    throw new RuntimeException('Subcategory cards with an image should expose the image layout class.');
+$desktop = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => true]);
+$mobile = \Fandoogh\Modules\MegaMenu\MobileRenderer::render(['show_category_images' => true]);
+
+preg_match('/data-fa-mega-data-id="([^"]+)"/', $desktop, $desktopId);
+preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
+if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
+    throw new RuntimeException('Desktop and mobile renderers with matching settings should reference the same payload.');
 }
-if (! preg_match('/<a[^>]*class="fa-mega-subcat-item has-image"><img[^>]*class="fa-mega-subcat-icon"[^>]*><strong>زیر دسته<\/strong><small>7 محصول<\/small><\/a>/', $withImage)) {
-    throw new RuntimeException('Image, title and count should be direct children of the subcategory link.');
+if (substr_count($desktop . $mobile, 'class="fa-menu-shared-data"') !== 1) {
+    throw new RuntimeException('Matching desktop and mobile widgets should emit their shared category payload only once.');
 }
-if (str_contains($withImage, 'fa-mega-subcat-icon"><img') || str_contains($withImage, 'fa-mega-subcat-text')) {
-    throw new RuntimeException('Legacy nested subcategory wrappers should not be rendered.');
+if (str_contains($desktop, 'fa-mega-panels-data') || str_contains($mobile, 'fa-mobile-nav-tree-data')) {
+    throw new RuntimeException('Legacy renderer-specific category payloads should no longer be emitted.');
+}
+if (str_contains($desktop, 'fa-mega-cat') || str_contains($desktop, 'fa-mega-panel')) {
+    throw new RuntimeException('Desktop category tabs and panels should be created from the shared payload on demand.');
+}
+
+preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $desktop, $payloadMatch);
+$payload = json_decode($payloadMatch[1] ?? '', true);
+if (! is_array($payload) || ($payload[0]['label'] ?? '') !== 'دسته اصلی') {
+    throw new RuntimeException('The shared payload should contain the selected root category.');
+}
+if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || ($payload[0]['children'][0]['count_label'] ?? '') !== '7 محصول') {
+    throw new RuntimeException('The shared payload should preserve nested labels and localized product counts.');
+}
+if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.jpg') {
+    throw new RuntimeException('The shared payload should preserve category image URLs when images are enabled.');
 }
 
 $withoutImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => false]);
-if (! str_contains($withoutImage, 'class="fa-mega-subcat-item"><strong>زیر دسته</strong><small>7 محصول</small></a>')) {
-    throw new RuntimeException('Subcategory cards without images should keep a compact two-node content structure.');
-}
-if (str_contains($withoutImage, 'fa-mega-subcat-text') || str_contains($withoutImage, 'fa-mega-subcat-icon')) {
-    throw new RuntimeException('Image-free cards should not include image or text wrapper markup.');
+preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $withoutImage, $withoutImageMatch);
+$withoutImagePayload = json_decode($withoutImageMatch[1] ?? '', true);
+if (isset($withoutImagePayload[0]['children'][0]['image'])) {
+    throw new RuntimeException('Image URLs should be omitted from the shared payload when images are disabled.');
 }
 
 echo "Mega menu renderer tests passed.\n";
