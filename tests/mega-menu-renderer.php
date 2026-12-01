@@ -26,7 +26,7 @@ final class WP_Error
 
 function absint(mixed $value): int { return abs((int) $value); }
 function taxonomy_exists(string $taxonomy): bool { return $taxonomy === 'product_cat'; }
-function get_option(string $key, mixed $default = false): mixed { return $default; }
+function get_option(string $key, mixed $default = false): mixed { return $GLOBALS['fa_test_settings'] ?? $default; }
 function get_terms(array $args): array|WP_Error
 {
     $parent = new WP_Term(10, 0, 'دسته اصلی');
@@ -79,11 +79,14 @@ preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
     throw new RuntimeException('Desktop and mobile renderers with matching settings should reference the same payload.');
 }
-if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 4 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 1) {
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 4 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 2) {
     throw new RuntimeException('Matching widgets should reuse the built payload without repeating category URL or JSON work.');
 }
 if (substr_count($desktop . $mobile, 'class="fa-menu-shared-data"') !== 1) {
     throw new RuntimeException('Matching desktop and mobile widgets should emit their shared category payload only once.');
+}
+if (substr_count($desktop . $mobile, 'class="fa-menu-desktop-metadata"') !== 1 || str_contains($mobile, 'fa-menu-desktop-metadata')) {
+    throw new RuntimeException('Desktop-only counts and banners should not be serialized into the mobile output.');
 }
 if (str_contains($desktop, 'fa-mega-panels-data') || str_contains($mobile, 'fa-mobile-nav-tree-data')) {
     throw new RuntimeException('Legacy renderer-specific category payloads should no longer be emitted.');
@@ -97,8 +100,16 @@ $payload = json_decode($payloadMatch[1] ?? '', true);
 if (! is_array($payload) || ($payload[0]['label'] ?? '') !== 'دسته اصلی') {
     throw new RuntimeException('The shared payload should contain the selected root category.');
 }
-if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || ($payload[0]['children'][0]['count_label'] ?? '') !== '7 محصول') {
-    throw new RuntimeException('The shared payload should preserve nested labels and localized product counts.');
+if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || isset($payload[0]['children'][0]['count_label'])) {
+    throw new RuntimeException('The shared category payload should contain hierarchy without desktop-only count labels.');
+}
+if (isset($payload[0]['banner_html'])) {
+    throw new RuntimeException('Promotional banner HTML should not be included in the shared mobile category tree.');
+}
+preg_match('/<script[^>]*class="fa-menu-desktop-metadata"[^>]*>(.*?)<\\/script>/s', $desktop, $metadataMatch);
+$metadata = json_decode($metadataMatch[1] ?? '', true);
+if (($metadata[10]['counts'][11] ?? '') !== '7 محصول' || ! str_contains((string) ($metadata[10]['banner_html'] ?? ''), 'پیشنهاد ویژه')) {
+    throw new RuntimeException('Desktop-only metadata should preserve category counts and configured banners.');
 }
 if (isset($payload[0]['children'][0]['children'][0]['count_label'])) {
     throw new RuntimeException('Product count labels should not be duplicated for deeper mobile-only levels.');
@@ -113,7 +124,7 @@ if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.
 $withoutImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => false]);
 preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $withoutImage, $withoutImageMatch);
 $withoutImagePayload = json_decode($withoutImageMatch[1] ?? '', true);
-if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 8 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 2) {
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 4 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 3) {
     throw new RuntimeException('A different image setting should build and encode its own payload once.');
 }
 if (isset($withoutImagePayload[0]['children'][0]['image'])) {
