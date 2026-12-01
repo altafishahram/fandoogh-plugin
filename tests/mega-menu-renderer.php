@@ -67,7 +67,7 @@ if (str_contains($withImage, 'fa-mega-subcat-icon"><img') || str_contains($withI
     throw new RuntimeException('Legacy nested subcategory wrappers should not be rendered.');
 }
 
-$withoutImage = Renderer::render(['show_category_images' => false]);
+$withoutImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => false]);
 if (! str_contains($withoutImage, 'class="fa-mega-subcat-item"><strong>زیر دسته</strong><small>7 محصول</small></a>')) {
     throw new RuntimeException('Subcategory cards without images should keep a compact two-node content structure.');
 }
