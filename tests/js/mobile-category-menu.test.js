@@ -10,15 +10,13 @@ describe('mobile category menu', () => {
       {
         id: '10',
         label: 'دسته اصلی',
-        url: '',
         image: 'https://example.test/category.jpg',
         children: [
           {
             id: '11',
             label: 'زیر دسته',
             url: 'https://example.test/category/child',
-            image: '',
-            children: [],
+
           },
         ],
       },
@@ -26,8 +24,7 @@ describe('mobile category menu', () => {
         id: '20',
         label: 'دسته مستقل',
         url: 'https://example.test/category/standalone',
-        image: '',
-        children: [],
+
       },
     ];
 
