@@ -24,8 +24,9 @@ final class Pricing
 
     public static function active(): bool
     {
-        // Administrative editing always sees the real stored retail prices.
-        return (! is_admin() || wp_doing_ajax()) && Access::isPartner();
+        // Never replace prices during wp-admin requests, including admin-ajax.
+        // Front-end WooCommerce AJAX endpoints run outside the admin context.
+        return ! is_admin() && Access::isPartner();
     }
 
     /** Empty is unset; zero is a valid explicitly configured price. */
