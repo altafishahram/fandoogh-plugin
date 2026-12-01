@@ -42,6 +42,7 @@ describe('mega menu', () => {
 
   it('does not initialize the desktop menu below its CSS breakpoint', () => {
     const hiddenRoot = root.cloneNode(true);
+    delete hiddenRoot.dataset.faMegaReady;
     document.body.appendChild(hiddenRoot);
     desktopMatches = false;
     desktopChange({ matches: false });
