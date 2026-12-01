@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: نسخه افزونه و Build
-      placeholder: "1.4.2 / build ..."
+      placeholder: "1.4.3 / build ..."
     validations:
       required: true
   - type: input
