@@ -151,6 +151,7 @@
       if (activePanelId !== panelId) {
         content.replaceChildren(createPanel(item, instance));
         activePanelId = panelId;
+        content.dataset.loadedPanel = panelId;
       }
 
       activeItem = item;
