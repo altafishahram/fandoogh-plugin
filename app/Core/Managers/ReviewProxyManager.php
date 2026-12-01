@@ -20,11 +20,24 @@ final class ReviewProxyManager
             true
         );
 
-        if (
-            $proxyId > 0 &&
-            get_post($proxyId)
-        ) {
-            return $proxyId;
+        if ($proxyId > 0) {
+            $proxy = get_post($proxyId);
+
+            if (
+                $proxy instanceof \WP_Post
+                && $proxy->post_type === ContentTypes::REVIEW_PROXY
+            ) {
+                // Older proxy posts were created without comment support and
+                // therefore inherited WordPress's default closed status.
+                if ($proxy->comment_status !== 'open') {
+                    wp_update_post([
+                        'ID' => $proxyId,
+                        'comment_status' => 'open',
+                    ]);
+                }
+
+                return $proxyId;
+            }
         }
 
         return self::create($termId);
@@ -35,36 +48,32 @@ final class ReviewProxyManager
         $term = get_term($termId);
 
         if (
-            !$term ||
-            is_wp_error($term)
+            ! $term
+            || is_wp_error($term)
         ) {
             return 0;
         }
 
         $proxyId = wp_insert_post(
             [
-
-                'post_type'   => ContentTypes::REVIEW_PROXY,
-
+                'post_type' => ContentTypes::REVIEW_PROXY,
                 'post_status' => 'publish',
-
-                'post_title'  => sprintf(
+                'comment_status' => 'open',
+                'post_title' => sprintf(
                     'Review Proxy #%d - %s',
                     $termId,
                     $term->name
                 ),
-
             ],
             true
         );
 
-        if (
-            is_wp_error($proxyId)
-        )   {
+        if (is_wp_error($proxyId)) {
             return 0;
-            }
+        }
+
         update_post_meta(
-             $proxyId,
+            $proxyId,
             ReviewMeta::PROXY_OBJECT_TYPE,
             Taxonomies::PRODUCT_CATEGORY
         );
@@ -93,12 +102,10 @@ final class ReviewProxyManager
         );
 
         if ($proxyId > 0) {
-
             wp_delete_post(
                 $proxyId,
                 true
             );
-
         }
 
         delete_term_meta(
