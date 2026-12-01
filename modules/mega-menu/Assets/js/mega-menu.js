@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var desktopViewport = window.matchMedia('(min-width: 1025px)');
+
   function init(root) {
     if (!root || root.dataset.faMegaReady) return;
     root.dataset.faMegaReady = '1';
@@ -82,6 +84,7 @@
   }
 
   function boot(scope) {
+    if (!desktopViewport.matches) return;
     (scope || document).querySelectorAll('[data-fa-mega-menu]').forEach(init);
   }
 
@@ -97,6 +100,9 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () { boot(); });
+  desktopViewport.addEventListener('change', function (event) {
+    if (event.matches) boot();
+  });
   window.addEventListener('elementor/frontend/init', function () {
     if (window.elementorFrontend) {
       elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) {
