@@ -20,7 +20,7 @@ final class SharedData
     /** @var array<string, bool> */
     private static array $metadataEmitted = [];
 
-    /** @var array<string, array<int, \\WP_Term>> */
+    /** @var array<string, array<int, \WP_Term>> */
     private static array $rootTerms = [];
 
     /** @var array<int, string> */
@@ -132,7 +132,7 @@ final class SharedData
         return $categoryIds;
     }
 
-    /** @return array<int, \\WP_Term> */
+    /** @return array<int, \WP_Term> */
     private static function rootTerms(array $categoryIds): array
     {
         $key = hash('sha256', serialize($categoryIds));
@@ -143,7 +143,7 @@ final class SharedData
         return self::$rootTerms[$key];
     }
 
-    private static function termUrl(\\WP_Term $term): string
+    private static function termUrl(\WP_Term $term): string
     {
         $termId = (int) $term->term_id;
         if (! array_key_exists($termId, self::$termUrls)) {
@@ -155,7 +155,7 @@ final class SharedData
     }
 
     /**
-     * @param array<int, \\WP_Term> $terms
+     * @param array<int, \WP_Term> $terms
      * @return array<int, array<string, mixed>>
      */
     private static function buildItems(array $terms, bool $showImages): array
@@ -193,7 +193,7 @@ final class SharedData
         return $items;
     }
 
-    private static function banner(\\WP_Term $term, string $fallbackUrl, array $settings): string
+    private static function banner(\WP_Term $term, string $fallbackUrl, array $settings): string
     {
         $banner = $settings['banners'][$term->term_id] ?? [];
         if (empty($banner['enabled'])) {
