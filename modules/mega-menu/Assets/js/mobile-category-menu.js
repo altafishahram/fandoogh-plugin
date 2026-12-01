@@ -92,7 +92,7 @@
     });
 
     back.addEventListener('click', function () {
-      trail.pop();
+      var selectedNode = trail.pop();
       root.querySelectorAll('.fa-mobile-nav-item.is-selected').forEach(function (selected) {
         selected.classList.remove('is-selected');
       });
@@ -101,8 +101,8 @@
       var items = parent ? parent.children : tree;
       show(items, parent ? String(parent.id) : 'root');
 
-      if (trail.length) {
-        var previous = root.querySelector('[data-target="' + trail[trail.length - 1].id + '"]');
+      if (selectedNode && trail.length) {
+        var previous = level.querySelector('[data-target="' + selectedNode.id + '"]');
         if (previous) previous.classList.add('is-selected');
       }
     });

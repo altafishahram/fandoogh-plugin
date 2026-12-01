@@ -36,7 +36,7 @@ final class Renderer
         $html .= '<button type="button" class="fa-mega-trigger" aria-expanded="false" aria-controls="' . esc_attr($dropdownId) . '"><span class="dashicons ' . esc_attr($icon) . '" aria-hidden="true"></span><span>' . esc_html((string) $button) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
         $html .= '<div id="' . esc_attr($dropdownId) . '" class="fa-mega-dropdown" aria-hidden="true">';
         $html .= '<button type="button" class="fa-mega-close" aria-label="' . esc_attr__('بستن مگا منو', 'fandoogh') . '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>';
-        $html .= '<div class="fa-mega-sidebar" role="tablist" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '"></div>';
+        $html .= '<div class="fa-mega-sidebar" role="tablist" aria-orientation="vertical" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '"></div>';
         $html .= '<div class="fa-mega-content"></div></div>' . $data['script'] . '</div>';
 
         return $html;
