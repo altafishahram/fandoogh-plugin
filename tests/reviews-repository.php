@@ -68,21 +68,21 @@ namespace {
     }
 }
 
-namespace Fandoogh\\Core\\Constants {
+namespace Fandoogh\Core\Constants {
     final class Taxonomies
     {
         public const PRODUCT_CATEGORY = 'product_cat';
     }
 }
 
-namespace Fandoogh\\Core\\Constants\\Meta {
+namespace Fandoogh\Core\Constants\Meta {
     final class ReviewMeta
     {
         public const RATING = 'fa_rating';
     }
 }
 
-namespace Fandoogh\\Core\\Managers {
+namespace Fandoogh\Core\Managers {
     final class ReviewProxyManager
     {
         public static function get(int $termId): int
@@ -104,7 +104,7 @@ namespace Fandoogh\\Core\\Managers {
 namespace {
     require dirname(__DIR__) . '/modules/reviews/Repository.php';
 
-    use Fandoogh\\Modules\\Reviews\\Repository;
+    use Fandoogh\Modules\Reviews\Repository;
 
     $checks = 0;
 
@@ -167,5 +167,5 @@ namespace {
     $check($result instanceof WP_Error, 'A failed hold transition must return an error.');
     $check($GLOBALS['deletedComments'] === [100], 'A comment that could remain public after a failed hold must be deleted.');
 
-    echo "Reviews repository: {$checks} checks passed.\\n";
+    echo "Reviews repository: {$checks} checks passed.\n";
 }
