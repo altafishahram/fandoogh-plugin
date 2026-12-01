@@ -96,15 +96,18 @@ describe('mobile category menu', () => {
     expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/sibling');
     expect(back.hidden).toBe(false);
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی');
+    expect(document.activeElement).toBe(level.querySelector('[data-target="11"]'));
 
     level.querySelector('[data-target="11"]').click();
     expect(level.children).toHaveLength(1);
     expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/deep');
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی > زیر دسته');
+    expect(document.activeElement).toBe(level.querySelector('a'));
 
     back.click();
     expect(level.children).toHaveLength(2);
     expect(level.querySelector('[data-target="11"]').classList.contains('is-selected')).toBe(true);
+    expect(document.activeElement).toBe(level.querySelector('[data-target="11"]'));
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی');
   });
 
@@ -116,5 +119,6 @@ describe('mobile category menu', () => {
     expect(back.hidden).toBe(true);
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه');
     expect(level.querySelector('.fa-mobile-nav-item.is-selected')).toBeNull();
+    expect(document.activeElement).toBe(level.querySelector('[data-target="10"]'));
   });
 });
