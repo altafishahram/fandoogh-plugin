@@ -89,6 +89,8 @@
       item.classList.add('is-selected');
       trail.push(node);
       show(node.children, String(node.id));
+      var firstItem = level.querySelector('.fa-mobile-nav-item');
+      if (firstItem) firstItem.focus();
     });
 
     back.addEventListener('click', function () {
@@ -101,10 +103,14 @@
       var items = parent ? parent.children : tree;
       show(items, parent ? String(parent.id) : 'root');
 
-      if (selectedNode && trail.length) {
-        var previous = level.querySelector('[data-target="' + selectedNode.id + '"]');
-        if (previous) previous.classList.add('is-selected');
+      var focusTarget = null;
+      if (selectedNode) {
+        focusTarget = level.querySelector('[data-target="' + selectedNode.id + '"]');
+        if (focusTarget && trail.length) focusTarget.classList.add('is-selected');
       }
+
+      if (!focusTarget) focusTarget = level.querySelector('.fa-mobile-nav-item');
+      if (focusTarget) focusTarget.focus();
     });
 
     show(tree, 'root');
