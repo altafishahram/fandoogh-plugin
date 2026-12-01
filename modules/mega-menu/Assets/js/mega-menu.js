@@ -7,6 +7,8 @@
     var panelId = instance + '-panel-' + item.id;
     var tab = document.createElement('button');
     tab.type = 'button';
+    tab.id = instance + '-tab-' + item.id;
+    tab.tabIndex = active ? 0 : -1;
     tab.className = 'fa-mega-cat' + (active ? ' is-active' : '');
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -29,11 +31,13 @@
     return tab;
   }
 
-  function createPanel(item, instance) {
+  function createPanel(item, instance, tabId) {
     var panel = document.createElement('section');
     panel.id = instance + '-panel-' + item.id;
     panel.className = 'fa-mega-panel is-active';
     panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tabId);
+    panel.tabIndex = 0;
 
     var header = document.createElement('header');
     header.className = 'fa-mega-panel-header';
@@ -122,6 +126,7 @@
     var instance = root.dataset.faMegaInstance || root.id || 'fa-mega';
     var tabs = [];
     var activeItem = categories[0];
+    var activeTabId = instance + '-tab-' + activeItem.id;
     var activePanelId = instance + '-panel-' + activeItem.id;
 
     function interactionMode() {
@@ -149,8 +154,9 @@
     function activate(item, tab) {
       var panelId = tab.dataset.panel;
       if (activePanelId !== panelId) {
-        content.replaceChildren(createPanel(item, instance));
+        content.replaceChildren(createPanel(item, instance, tab.id));
         activePanelId = panelId;
+        activeTabId = tab.id;
         content.dataset.loadedPanel = panelId;
       }
 
@@ -159,8 +165,29 @@
         var active = entry.tab === tab;
         entry.tab.classList.toggle('is-active', active);
         entry.tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        entry.tab.tabIndex = active ? 0 : -1;
       });
     }
+
+    sidebar.addEventListener('keydown', function (event) {
+      var currentTab = event.target.closest('[role="tab"]');
+      if (!currentTab) return;
+
+      var currentIndex = tabs.findIndex(function (entry) { return entry.tab === currentTab; });
+      if (currentIndex < 0) return;
+
+      var nextIndex = currentIndex;
+      if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % tabs.length;
+      else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+
+      event.preventDefault();
+      var next = tabs[nextIndex];
+      activate(next.item, next.tab);
+      next.tab.focus();
+    });
 
     categories.forEach(function (item, index) {
       var tab = createTab(item, instance, index === 0);
@@ -172,7 +199,7 @@
       });
     });
 
-    content.replaceChildren(createPanel(activeItem, instance));
+    content.replaceChildren(createPanel(activeItem, instance, activeTabId));
     content.dataset.loadedPanel = activePanelId;
 
     trigger.addEventListener('click', function () {
