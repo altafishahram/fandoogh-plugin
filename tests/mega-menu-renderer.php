@@ -46,6 +46,7 @@ function esc_html__(string $value, string $domain = ''): string { return $value;
 function __(string $value, string $domain = ''): string { return $value; }
 function _n(string $single, string $plural, int $number, string $domain = ''): string { return $number === 1 ? $single : $plural; }
 function number_format_i18n(int $number): string { return (string) $number; }
+function wp_json_encode(mixed $value, int $flags = 0): string|false { return json_encode($value, $flags); }
 function wp_style_is(string $handle, string $status = 'enqueued'): bool { return true; }
 function wp_enqueue_style(string $handle): void {}
 function wp_enqueue_script(string $handle): void {}
