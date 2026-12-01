@@ -40,7 +40,7 @@ final class Identity
             $email = sanitize_email(is_scalar($rawEmail) ? (string) $rawEmail : '');
         }
 
-        if ($author === '' || ! is_email($email)) {
+        if ($author === '' || ! is_email($email) || strlen($email) > 100) {
             return new \WP_Error(
                 'invalid_review_identity',
                 __('نام و ایمیل معتبر برای ثبت نظر لازم است.', 'fandoogh')
