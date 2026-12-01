@@ -16,7 +16,6 @@ describe('mobile category menu', () => {
             id: '11',
             label: 'زیر دسته',
             url: 'https://example.test/category/child',
-
           },
         ],
       },
@@ -24,7 +23,6 @@ describe('mobile category menu', () => {
         id: '20',
         label: 'دسته مستقل',
         url: 'https://example.test/category/standalone',
-
       },
     ];
 
