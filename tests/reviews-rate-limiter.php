@@ -106,6 +106,12 @@ if (! $limiter->consume(42, 'another@example.com') instanceof WP_Error) {
     exit(1);
 }
 
+// The IP bucket is global across product categories.
+if (! $limiter->consume(43, 'another-category@example.com') instanceof WP_Error) {
+    fwrite(STDERR, "Rate limiter allowed the same IP to bypass the global limit through another category." . PHP_EOL);
+    exit(1);
+}
+
 // A different source IP has its own bucket.
 $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
 if ($limiter->consume(42, 'test@example.com') !== true) {
