@@ -66,17 +66,33 @@ final class Repository
 
         $status = wp_get_comment_status((int) $commentId);
 
-        if (! in_array($status, ['spam', 'trash'], true)) {
+        // wp_new_comment() may already have placed first-time comments on hold.
+        // Re-applying "hold" can return a false database-update result because
+        // WordPress correctly reports that no row changed.
+        if ($status === 'approved') {
             $held = wp_set_comment_status(
                 (int) $commentId,
                 'hold',
                 true
             );
 
-            if (is_wp_error($held)) {
+            if ($held !== true) {
                 wp_delete_comment((int) $commentId, true);
-                return $held;
+
+                return is_wp_error($held)
+                    ? $held
+                    : new \WP_Error(
+                        'review_status_error',
+                        __('تغییر وضعیت نظر برای تأیید دستی انجام نشد.', 'fandoogh')
+                    );
             }
+        } elseif (! in_array($status, ['unapproved', 'spam', 'trash'], true)) {
+            wp_delete_comment((int) $commentId, true);
+
+            return new \WP_Error(
+                'review_status_error',
+                __('وضعیت نظر پس از ثبت قابل تشخیص نیست.', 'fandoogh')
+            );
         }
 
         MetaManager::updateComment(
