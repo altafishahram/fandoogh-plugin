@@ -92,7 +92,8 @@ foreach (['-1', 'bad', [], '1e999'] as $invalid) {
 $simple->meta[Pricing::PRICE_META] = '75.50';
 $adminRequest = true;
 check($simple->get_price() === '100', 'Admin editing sees retail'); $ajax = true;
-check($simple->get_price() === '75.50', 'Front-end AJAX uses partner price'); $adminRequest = false; $ajax = false;
+check($simple->get_price() === '100', 'Admin AJAX must not receive partner prices'); $adminRequest = false;
+check($simple->get_price() === '75.50', 'Front-end AJAX uses partner price'); $ajax = false;
 unset($users[5][Access::USER_META]);
 check($simple->get_price() === '100', 'Revocation immediately affects same product/cart object');
 check($pricing->cacheHash([]) === $retailHash, 'Revocation uses retail cache');
