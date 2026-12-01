@@ -5,35 +5,37 @@
 
   function init(root) {
     if (!root || root.dataset.faMobileNavReady) return;
-    root.dataset.faMobileNavReady = '1';
+
+    var dataElement = document.getElementById(root.dataset.faMenuDataId || '');
+    var tree;
+    try {
+      tree = JSON.parse(dataElement ? dataElement.textContent : 'null');
+    } catch (error) {
+      return;
+    }
+    if (!Array.isArray(tree)) return;
 
     var back = root.querySelector('.fa-mobile-nav-back');
     var crumb = root.querySelector('.fa-mobile-nav-crumb');
     var level = root.querySelector('.fa-mobile-nav-level');
+    if (!back || !crumb || !level) return;
+
+    root.dataset.faMobileNavReady = '1';
     var home = root.dataset.homeLabel || 'خانه';
-    var treeData = root.querySelector('.fa-mobile-nav-tree-data');
-    var tree;
-
-    try {
-      tree = JSON.parse(treeData ? treeData.textContent : '[]');
-    } catch (error) {
-      return;
-    }
-
     var trail = [];
     var currentItems = [];
 
     function show(items, id) {
       currentItems = items;
       level.replaceChildren();
+
       items.forEach(function (item) {
         var li = document.createElement('li');
-        var control = item.children && item.children.length
-          ? document.createElement('button')
-          : document.createElement('a');
+        var hasChildren = Array.isArray(item.children) && item.children.length > 0;
+        var control = hasChildren ? document.createElement('button') : document.createElement('a');
 
         control.className = 'fa-mobile-nav-item';
-        if (control.tagName === 'BUTTON') {
+        if (hasChildren) {
           control.type = 'button';
           control.dataset.target = String(item.id);
           control.dataset.label = item.label || '';
@@ -56,7 +58,7 @@
         label.textContent = item.label || '';
         control.appendChild(label);
 
-        if (control.tagName === 'BUTTON') {
+        if (hasChildren) {
           var arrow = document.createElement('span');
           arrow.className = 'dashicons dashicons-arrow-left-alt2';
           arrow.setAttribute('aria-hidden', 'true');
@@ -79,7 +81,7 @@
 
       var targetId = String(item.dataset.target);
       var node = currentItems.find(function (entry) { return String(entry.id) === targetId; });
-      if (!node || !node.children || !node.children.length) return;
+      if (!node || !Array.isArray(node.children) || !node.children.length) return;
 
       root.querySelectorAll('.fa-mobile-nav-item.is-selected').forEach(function (selected) {
         selected.classList.remove('is-selected');
