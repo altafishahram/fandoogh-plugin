@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\\CRM\\PartnerPricing;
+namespace Fandoogh\CRM\PartnerPricing;
 
 defined('ABSPATH') || exit;
 
