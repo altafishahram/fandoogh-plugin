@@ -54,9 +54,7 @@ require dirname(__DIR__) . '/modules/mega-menu/Service.php';
 require dirname(__DIR__) . '/modules/mega-menu/Frontend.php';
 require dirname(__DIR__) . '/modules/mega-menu/Renderer.php';
 
-use Fandoogh\Modules\MegaMenu\Renderer;
-
-$withImage = Renderer::render(['show_category_images' => true]);
+$withImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => true]);
 if (! str_contains($withImage, 'class="fa-mega-subcat-item has-image"')) {
     throw new RuntimeException('Subcategory cards with an image should expose the image layout class.');
 }
