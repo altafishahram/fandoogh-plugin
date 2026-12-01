@@ -9,45 +9,88 @@ defined('ABSPATH') || exit;
 final class RateLimiter
 {
     private const WINDOW = 900;
-    private const LIMIT = 3;
+    private const EMAIL_LIMIT = 3;
+    private const IP_LIMIT = 10;
+    private const LOCK_TTL = 5;
 
-    public function check(int $termId, string $email): bool|\WP_Error
+    public function consume(int $termId, string $email): bool|\WP_Error
     {
-        $key = $this->key($termId, $email);
-        $attempts = (int) get_transient($key);
-        $limit = (int) apply_filters(
-            'fandoogh_reviews_rate_limit',
-            self::LIMIT,
-            $termId
-        );
+        $ip = sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        if ($ip === '') {
+            $ip = 'unknown';
+        }
 
-        if ($limit > 0 && $attempts >= $limit) {
+        $lockKey = '_fa_review_rate_lock_' . $this->hash($termId . '|' . $ip);
+
+        if (! $this->acquireLock($lockKey)) {
             return new \WP_Error(
-                'review_rate_limited',
-                __('تعداد ارسال‌های شما بیش از حد مجاز است؛ لطفاً کمی بعد دوباره تلاش کنید.', 'fandoogh')
+                'review_rate_busy',
+                __('درخواست دیگری در حال ثبت است؛ لطفاً چند لحظه بعد دوباره تلاش کنید.', 'fandoogh')
             );
         }
 
-        return true;
+        try {
+            $emailKey = $this->key('email', $termId, strtolower($email), $ip);
+            $ipKey = $this->key('ip', $termId, $ip);
+
+            $emailAttempts = (int) get_transient($emailKey);
+            $ipAttempts = (int) get_transient($ipKey);
+
+            $emailLimit = (int) apply_filters(
+                'fandoogh_reviews_rate_limit',
+                self::EMAIL_LIMIT,
+                $termId
+            );
+            $ipLimit = (int) apply_filters(
+                'fandoogh_reviews_ip_rate_limit',
+                self::IP_LIMIT,
+                $termId
+            );
+
+            if (
+                ($emailLimit > 0 && $emailAttempts >= $emailLimit)
+                || ($ipLimit > 0 && $ipAttempts >= $ipLimit)
+            ) {
+                return new \WP_Error(
+                    'review_rate_limited',
+                    __('تعداد ارسال‌های شما بیش از حد مجاز است؛ لطفاً کمی بعد دوباره تلاش کنید.', 'fandoogh')
+                );
+            }
+
+            set_transient($emailKey, $emailAttempts + 1, self::WINDOW);
+            set_transient($ipKey, $ipAttempts + 1, self::WINDOW);
+
+            return true;
+        } finally {
+            delete_option($lockKey);
+        }
     }
 
-    public function hit(int $termId, string $email): void
+    private function acquireLock(string $lockKey): bool
     {
-        $key = $this->key($termId, $email);
-        $attempts = (int) get_transient($key);
-        set_transient($key, $attempts + 1, self::WINDOW);
+        if (add_option($lockKey, time(), '', false)) {
+            return true;
+        }
+
+        $createdAt = (int) get_option($lockKey, 0);
+        if ($createdAt <= 0 || (time() - $createdAt) <= self::LOCK_TTL) {
+            return false;
+        }
+
+        delete_option($lockKey);
+
+        return add_option($lockKey, time(), '', false);
     }
 
-    private function key(int $termId, string $email): string
+    private function key(string $scope, int $termId, string $identity, string $ip = ''): string
     {
-        $ip = sanitize_text_field(
-            (string) ($_SERVER['REMOTE_ADDR'] ?? '')
+        return 'fa_review_rate_' . $this->hash(
+            $scope . '|' . $termId . '|' . $identity . '|' . $ip
         );
+    }
 
-        return 'fa_review_rate_' . hash_hmac(
-            'sha256',
-            $termId . '|' . strtolower($email) . '|' . $ip,
-            wp_salt('nonce')
-        );
+    private function hash(string $value): string
+    {
+        return hash_hmac('sha256', $value, wp_salt('nonce'));
     }
 }
