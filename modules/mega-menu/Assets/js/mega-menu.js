@@ -31,7 +31,9 @@
     return tab;
   }
 
-  function createPanel(item, instance, tabId) {
+  function createPanel(item, instance, tabId, metadata) {
+    var itemMetadata = metadata[item.id] || {};
+    var counts = itemMetadata.counts || {};
     var panel = document.createElement('section');
     panel.id = instance + '-panel-' + item.id;
     panel.className = 'fa-mega-panel is-active';
@@ -87,16 +89,16 @@
         link.appendChild(name);
 
         var count = document.createElement('small');
-        count.textContent = child.count_label || '';
+        count.textContent = counts[child.id] || '';
         link.appendChild(count);
         grid.appendChild(link);
       });
       panel.appendChild(grid);
     }
 
-    if (item.banner_html) {
+    if (itemMetadata.banner_html) {
       var banner = document.createElement('div');
-      banner.innerHTML = item.banner_html;
+      banner.innerHTML = itemMetadata.banner_html;
       while (banner.firstChild) panel.appendChild(banner.firstChild);
     }
 
@@ -107,13 +109,17 @@
     if (!root || root.dataset.faMegaReady) return;
 
     var dataElement = document.getElementById(root.dataset.faMegaDataId || '');
+    var metadataElement = document.getElementById(root.dataset.faMegaMetaId || '');
     var categories;
+    var metadata = {};
     try {
       categories = JSON.parse(dataElement ? dataElement.textContent : 'null');
+      metadata = JSON.parse(metadataElement ? metadataElement.textContent : '{}');
     } catch (error) {
       return;
     }
     if (!Array.isArray(categories) || !categories.length) return;
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) metadata = {};
 
     var trigger = root.querySelector('.fa-mega-trigger');
     var dropdown = root.querySelector('.fa-mega-dropdown');
@@ -154,7 +160,7 @@
     function activate(item, tab) {
       var panelId = tab.dataset.panel;
       if (activePanelId !== panelId) {
-        content.replaceChildren(createPanel(item, instance, tab.id));
+        content.replaceChildren(createPanel(item, instance, tab.id, metadata));
         activePanelId = panelId;
         activeTabId = tab.id;
         content.dataset.loadedPanel = panelId;
@@ -210,7 +216,7 @@
       sidebar.appendChild(tab);
     });
 
-    content.replaceChildren(createPanel(activeItem, instance, activeTabId));
+    content.replaceChildren(createPanel(activeItem, instance, activeTabId, metadata));
     content.dataset.loadedPanel = activePanelId;
 
     trigger.addEventListener('click', function () {
