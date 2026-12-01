@@ -31,10 +31,16 @@ function get_terms(array $args): array|WP_Error
 {
     $parent = new WP_Term(10, 0, 'دسته اصلی');
     $child = new WP_Term(11, 10, 'زیر دسته', 7);
-    return ($args['parent'] ?? null) === 0 ? [$parent] : [$child];
+    $grandchild = new WP_Term(12, 11, 'زیر دسته عمیق', 5);
+    return ($args['parent'] ?? null) === 0 ? [$parent] : [$child, $grandchild];
 }
 function is_wp_error(mixed $value): bool { return $value instanceof WP_Error; }
-function get_term_link(WP_Term $term): string { return 'https://example.test/category/' . $term->term_id; }
+$GLOBALS['fa_test_term_link_calls'] = 0;
+function get_term_link(WP_Term $term): string
+{
+    $GLOBALS['fa_test_term_link_calls']++;
+    return 'https://example.test/category/' . $term->term_id;
+}
 function get_term_meta(int $termId, string $key, bool $single = false): int { return $termId === 11 ? 101 : 0; }
 function wp_get_attachment_image_url(int $attachmentId, string $size): string { return 'https://example.test/image.jpg'; }
 function wp_unique_id(string $prefix = ''): string { static $id = 0; return $prefix . ++$id; }
@@ -46,7 +52,12 @@ function esc_html__(string $value, string $domain = ''): string { return $value;
 function __(string $value, string $domain = ''): string { return $value; }
 function _n(string $single, string $plural, int $number, string $domain = ''): string { return $number === 1 ? $single : $plural; }
 function number_format_i18n(int $number): string { return (string) $number; }
-function wp_json_encode(mixed $value, int $flags = 0): string|false { return json_encode($value, $flags); }
+$GLOBALS['fa_test_json_encode_calls'] = 0;
+function wp_json_encode(mixed $value, int $flags = 0): string|false
+{
+    $GLOBALS['fa_test_json_encode_calls']++;
+    return json_encode($value, $flags);
+}
 function wp_style_is(string $handle, string $status = 'enqueued'): bool { return true; }
 function wp_enqueue_style(string $handle): void {}
 function wp_enqueue_script(string $handle): void {}
@@ -66,6 +77,9 @@ preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
     throw new RuntimeException('Desktop and mobile renderers with matching settings should reference the same payload.');
 }
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 3 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 1) {
+    throw new RuntimeException('Matching widgets should reuse the built payload without repeating category URL or JSON work.');
+}
 if (substr_count($desktop . $mobile, 'class="fa-menu-shared-data"') !== 1) {
     throw new RuntimeException('Matching desktop and mobile widgets should emit their shared category payload only once.');
 }
@@ -84,6 +98,9 @@ if (! is_array($payload) || ($payload[0]['label'] ?? '') !== 'دسته اصلی'
 if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || ($payload[0]['children'][0]['count_label'] ?? '') !== '7 محصول') {
     throw new RuntimeException('The shared payload should preserve nested labels and localized product counts.');
 }
+if (isset($payload[0]['children'][0]['children'][0]['count_label'])) {
+    throw new RuntimeException('Product count labels should not be duplicated for deeper mobile-only levels.');
+}
 if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.jpg') {
     throw new RuntimeException('The shared payload should preserve category image URLs when images are enabled.');
 }
@@ -91,6 +108,9 @@ if (($payload[0]['children'][0]['image'] ?? '') !== 'https://example.test/image.
 $withoutImage = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => false]);
 preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $withoutImage, $withoutImageMatch);
 $withoutImagePayload = json_decode($withoutImageMatch[1] ?? '', true);
+if (($GLOBALS['fa_test_term_link_calls'] ?? 0) !== 6 || ($GLOBALS['fa_test_json_encode_calls'] ?? 0) !== 2) {
+    throw new RuntimeException('A different image setting should build and encode its own payload once.');
+}
 if (isset($withoutImagePayload[0]['children'][0]['image'])) {
     throw new RuntimeException('Image URLs should be omitted from the shared payload when images are disabled.');
 }
