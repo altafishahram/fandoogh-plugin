@@ -105,6 +105,7 @@ describe('mega menu', () => {
   it('builds category tabs and panels from the shared category payload', () => {
     expect(root.querySelectorAll('.fa-mega-cat')).toHaveLength(2);
     expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته اول');
+    expect(content.querySelector('.fa-mega-banner').textContent).toBe('بنر');
 
     secondTab.click();
     expect(secondTab.classList.contains('is-active')).toBe(true);
