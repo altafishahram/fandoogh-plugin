@@ -61,6 +61,37 @@ jobs:
             -not -path './vendor/*' \
             -print0 | xargs -0 -n1 php -l
 
+  test-package:
+    name: Build installable test ZIP
+    runs-on: ubuntu-latest
+    needs: [php-tests, php-lint, js-tests]
+    steps:
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+      - name: Build plugin ZIP
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          mkdir -p dist/fandoogh-framework
+          git archive "${GITHUB_SHA}" | tar -x -C dist/fandoogh-framework
+          rm -rf dist/fandoogh-framework/.github
+          rm -rf dist/fandoogh-framework/docs
+          rm -rf dist/fandoogh-framework/tests
+          rm -rf dist/fandoogh-framework/node_modules
+          rm -rf dist/fandoogh-framework/vendor
+          rm -f dist/fandoogh-framework/package.json
+          rm -f dist/fandoogh-framework/package-lock.json
+          rm -f dist/fandoogh-framework/vitest.config.js
+          rm -f dist/fandoogh-framework/.gitignore
+          cd dist
+          zip -qr "fandoogh-framework-test-${SHORT_SHA}.zip" fandoogh-framework
+      - name: Upload installable test ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: fandoogh-framework-test-${{ github.sha }}
+          path: dist/fandoogh-framework-test-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
   js-tests:
     name: JavaScript tests (Node 20)
     runs-on: ubuntu-latest
