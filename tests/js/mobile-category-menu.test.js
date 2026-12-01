@@ -17,7 +17,18 @@ describe('mobile category menu', () => {
           {
             id: '11',
             label: 'زیر دسته',
-            url: 'https://example.test/category/child',
+            children: [
+              {
+                id: '12',
+                label: 'دسته عمیق',
+                url: 'https://example.test/category/deep',
+              },
+            ],
+          },
+          {
+            id: '14',
+            label: 'دسته هم‌سطح',
+            url: 'https://example.test/category/sibling',
           },
         ],
       },
@@ -81,9 +92,19 @@ describe('mobile category menu', () => {
 
     level.querySelector('[data-target="10"]').click();
 
-    expect(level.children).toHaveLength(1);
-    expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/child');
+    expect(level.children).toHaveLength(2);
+    expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/sibling');
     expect(back.hidden).toBe(false);
+    expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی');
+
+    level.querySelector('[data-target="11"]').click();
+    expect(level.children).toHaveLength(1);
+    expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/deep');
+    expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی > زیر دسته');
+
+    back.click();
+    expect(level.children).toHaveLength(2);
+    expect(level.querySelector('[data-target="11"]').classList.contains('is-selected')).toBe(true);
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه > دسته اصلی');
   });
 
