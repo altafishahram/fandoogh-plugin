@@ -226,7 +226,10 @@
       if (supportsHover()) open();
     });
     root.addEventListener('mouseleave', function () {
-      if (supportsHover()) close();
+      if (supportsHover() && !root.contains(document.activeElement)) close();
+    });
+    root.addEventListener('focusout', function (event) {
+      if (supportsHover() && !root.matches(':hover') && !root.contains(event.relatedTarget)) close();
     });
     closeButton.addEventListener('click', function () {
       close();
