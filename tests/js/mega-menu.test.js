@@ -5,6 +5,7 @@ describe('mega menu', () => {
   let trigger;
   let dropdown;
   let closeButton;
+  let firstTab;
   let secondTab;
   let content;
   let desktopMatches = true;
@@ -26,7 +27,7 @@ describe('mega menu', () => {
         <button class="fa-mega-trigger" aria-expanded="false"></button>
         <section class="fa-mega-dropdown" aria-hidden="true">
           <button class="fa-mega-close"></button>
-          <div class="fa-mega-sidebar" role="tablist"></div>
+          <div class="fa-mega-sidebar" role="tablist" aria-orientation="vertical"></div>
           <div class="fa-mega-content"></div>
         </section>
       </nav>`;
@@ -38,6 +39,7 @@ describe('mega menu', () => {
     trigger = root.querySelector('.fa-mega-trigger');
     dropdown = root.querySelector('.fa-mega-dropdown');
     closeButton = root.querySelector('.fa-mega-close');
+    firstTab = root.querySelectorAll('.fa-mega-cat')[0];
     secondTab = root.querySelectorAll('.fa-mega-cat')[1];
     content = root.querySelector('.fa-mega-content');
   });
@@ -65,6 +67,26 @@ describe('mega menu', () => {
     expect(root.classList.contains('is-open')).toBe(false);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(dropdown.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('supports vertical tab keyboard navigation and complete ARIA relationships', () => {
+    expect(firstTab.tabIndex).toBe(0);
+    expect(secondTab.tabIndex).toBe(-1);
+    expect(content.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(firstTab.id);
+
+    firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(secondTab.classList.contains('is-active')).toBe(true);
+    expect(secondTab.tabIndex).toBe(0);
+    expect(firstTab.tabIndex).toBe(-1);
+    expect(content.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(secondTab.id);
+
+    secondTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(firstTab.classList.contains('is-active')).toBe(true);
+    expect(firstTab.tabIndex).toBe(0);
+
+    firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(secondTab.classList.contains('is-active')).toBe(true);
+    expect(secondTab.tabIndex).toBe(0);
   });
 
   it('builds category tabs and panels from the shared category payload', () => {
