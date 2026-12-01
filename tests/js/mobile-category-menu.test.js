@@ -57,6 +57,8 @@ describe('mobile category menu', () => {
 
   it('does not build the mobile menu DOM above its CSS breakpoint', () => {
     const hiddenRoot = root.cloneNode(true);
+    delete hiddenRoot.dataset.faMobileNavReady;
+    hiddenRoot.querySelector('.fa-mobile-nav-level').replaceChildren();
     document.body.appendChild(hiddenRoot);
     mobileMatches = false;
     mobileChange({ matches: false });
