@@ -6,11 +6,11 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   php-tests:
-    name: PHP tests (PHP ${{ matrix.php }})
+    name: PHP tests ( ${{ matrix.php }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -73,13 +73,21 @@ jobs:
     name: Build plugin ZIP and publish release
     runs-on: ubuntu-latest
     needs: [php-tests, php-lint, js-tests]
+    permissions:
+      contents: write
     steps:
       - name: Checkout tagged source
         uses: actions/checkout@v4
-      - name: Build WordPress plugin ZIP
+      - name: Validate release version and build plugin ZIP
         id: package
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          PLUGIN_VERSION="$(awk '$2 == "Version:" { print $3; exit }' fandoogh-core.php)"
+          CONSTANT_VERSION="$(grep -m1 "define('FA_VERSION'," fandoogh-core.php | cut -d "'" -f4)"
+          if [[ "$VERSION" != "$PLUGIN_VERSION" || "$VERSION" != "$CONSTANT_VERSION" ]]; then
+            echo "::error::Release tag ($VERSION), plugin header ($PLUGIN_VERSION), and FA_VERSION ($CONSTANT_VERSION) must match."
+            exit 1
+          fi
           mkdir -p dist/fandoogh-framework
           git archive "${GITHUB_SHA}" | tar -x -C dist/fandoogh-framework
           rm -rf dist/fandoogh-framework/.github
