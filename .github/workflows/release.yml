@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  php-tests:
+    name: PHP tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Run isolated PHP tests
+        run: |
+          php tests/autoloader.php
+          php tests/reviews-rate-limiter.php
+          php tests/partner-pricing.php
+          php tests/mega-menu-repository.php
+          php tests/mega-menu-renderer.php
+
+  php-lint:
+    name: PHP syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - name: Lint every PHP file
+        run: |
+          find . -type f -name '*.php' \
+            -not -path './.git/*' \
+            -not -path './node_modules/*' \
+            -not -path './vendor/*' \
+            -print0 | xargs -0 -n1 php -l
+
+  js-tests:
+    name: JavaScript tests (Node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run JavaScript tests
+        run: npm run test:js
+
+  package-and-publish:
+    name: Build plugin ZIP and publish release
+    runs-on: ubuntu-latest
+    needs: [php-tests, php-lint, js-tests]
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+      - name: Build WordPress plugin ZIP
+        id: package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/fandoogh-framework
+          git archive "${GITHUB_SHA}" | tar -x -C dist/fandoogh-framework
+          rm -rf dist/fandoogh-framework/.github
+          rm -rf dist/fandoogh-framework/docs
+          rm -rf dist/fandoogh-framework/tests
+          rm -rf dist/fandoogh-framework/node_modules
+          rm -rf dist/fandoogh-framework/vendor
+          rm -f dist/fandoogh-framework/package.json
+          rm -f dist/fandoogh-framework/package-lock.json
+          rm -f dist/fandoogh-framework/vitest.config.js
+          rm -f dist/fandoogh-framework/.gitignore
+          cd dist
+          zip -qr "fandoogh-framework-${VERSION}.zip" fandoogh-framework
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Fandoogh Framework ${{ steps.package.outputs.version }}
+          generate_release_notes: true
+          files: dist/fandoogh-framework-${{ steps.package.outputs.version }}.zip
+          fail_on_unmatched_files: true
+          make_latest: true
