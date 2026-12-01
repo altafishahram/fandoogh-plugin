@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\Modules\Reviews;
+namespace Fandoogh\\Modules\\Reviews;
 
-use Fandoogh\Core\Constants\Meta\ReviewMeta;
-use Fandoogh\Core\Managers\MetaManager;
-use Fandoogh\Core\Managers\ReviewProxyManager;
+use Fandoogh\\Core\\Constants\\Meta\\ReviewMeta;
+use Fandoogh\\Core\\Managers\\MetaManager;
+use Fandoogh\\Core\\Managers\\ReviewProxyManager;
 
 defined('ABSPATH') || exit;
 
@@ -17,7 +17,7 @@ final class Repository
         return ReviewProxyManager::get($termId);
     }
 
-    /** @return array<int, \WP_Comment> */
+    /** @return array<int, \\WP_Comment> */
     public function approved(int $termId): array
     {
         $proxyId = $this->proxyId($termId);
@@ -34,12 +34,12 @@ final class Repository
         ]);
     }
 
-    public function insert(int $termId, array $data): int|\WP_Error
+    public function insert(int $termId, array $data): int|\\WP_Error
     {
         $proxyId = $this->proxyId($termId);
 
         if ($proxyId <= 0) {
-            return new \WP_Error(
+            return new \\WP_Error(
                 'review_proxy_error',
                 __('امکان آماده‌سازی محل ثبت نظر وجود ندارد.', 'fandoogh')
             );
@@ -58,7 +58,7 @@ final class Repository
         }
 
         if (! $commentId) {
-            return new \WP_Error(
+            return new \\WP_Error(
                 'review_error',
                 __('ثبت نظر انجام نشد.', 'fandoogh')
             );
@@ -66,17 +66,33 @@ final class Repository
 
         $status = wp_get_comment_status((int) $commentId);
 
-        if (! in_array($status, ['spam', 'trash'], true)) {
+        // wp_new_comment() may already have placed first-time comments on hold.
+        // Re-applying "hold" can return a false database-update result because
+        // WordPress correctly reports that no row changed.
+        if ($status === 'approved') {
             $held = wp_set_comment_status(
                 (int) $commentId,
                 'hold',
                 true
             );
 
-            if (is_wp_error($held)) {
+            if ($held !== true) {
                 wp_delete_comment((int) $commentId, true);
-                return $held;
+
+                return is_wp_error($held)
+                    ? $held
+                    : new \\WP_Error(
+                        'review_status_error',
+                        __('تغییر وضعیت نظر برای تأیید دستی انجام نشد.', 'fandoogh')
+                    );
             }
+        } elseif (! in_array($status, ['unapproved', 'spam', 'trash'], true)) {
+            wp_delete_comment((int) $commentId, true);
+
+            return new \\WP_Error(
+                'review_status_error',
+                __('وضعیت نظر پس از ثبت قابل تشخیص نیست.', 'fandoogh')
+            );
         }
 
         MetaManager::updateComment(
