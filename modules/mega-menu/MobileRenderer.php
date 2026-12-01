@@ -57,10 +57,14 @@ final class MobileRenderer
                 'label' => $term->name,
             ];
 
-            if ($children === []) {
-                $item['url'] = (string) $link;
+            $nested = $children !== [] ? self::tree($children, $showImages) : [];
+            if ($nested !== []) {
+                $item['children'] = $nested;
             } else {
-                $item['children'] = self::tree($children, $showImages);
+                if (is_wp_error($link)) {
+                    continue;
+                }
+                $item['url'] = (string) $link;
             }
 
             if ($showImages) {
