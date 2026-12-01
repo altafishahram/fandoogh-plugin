@@ -9,10 +9,11 @@
     var crumb = root.querySelector('.fa-mobile-nav-crumb');
     var level = root.querySelector('.fa-mobile-nav-level');
     var home = root.dataset.homeLabel || 'خانه';
+    var treeData = root.querySelector('.fa-mobile-nav-tree-data');
     var tree;
 
     try {
-      tree = JSON.parse(root.dataset.tree || '[]');
+      tree = JSON.parse(treeData ? treeData.textContent : '[]');
     } catch (error) {
       return;
     }

@@ -33,7 +33,8 @@ final class MobileRenderer
             return '';
         }
 
-        $html = '<nav id="' . esc_attr($instance) . '" class="' . esc_attr($class) . '" data-fa-mobile-nav data-home-label="' . esc_attr($home) . '" data-tree="' . esc_attr($json) . '" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '">';
+        $html = '<nav id="' . esc_attr($instance) . '" class="' . esc_attr($class) . '" data-fa-mobile-nav data-home-label="' . esc_attr($home) . '" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '">';
+        $html .= '<script type="application/json" class="fa-mobile-nav-tree-data">' . $json . '</script>';
         $html .= '<header class="fa-mobile-nav-header"><button class="fa-mobile-nav-back" type="button" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span><span>' . esc_html__('بازگشت', 'fandoogh') . '</span></button><p class="fa-mobile-nav-crumb">' . esc_html($home) . '</p></header>';
         $html .= '<ul class="fa-mobile-nav-level" data-level="root"></ul>';
         return $html . '</nav>';
