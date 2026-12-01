@@ -24,6 +24,11 @@ namespace {
     $savedCommentMeta = [];
     $forceStatusError = false;
 
+    function absint(mixed $value): int
+    {
+        return abs((int) $value);
+    }
+
     function get_term(int $termId, string $taxonomy): WP_Term
     {
         return new WP_Term();

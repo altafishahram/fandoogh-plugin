@@ -33,6 +33,7 @@ final class Service
         $clean = [
             'author' => wp_html_excerpt(sanitize_text_field((string) ($data['author'] ?? '')), 100, ''),
             'email' => sanitize_email((string) ($data['email'] ?? '')),
+            'user_id' => get_current_user_id(),
             'content' => wp_html_excerpt(sanitize_textarea_field((string) ($data['content'] ?? '')), 5000, ''),
             'rating' => max(1, min(5, (int) ($data['rating'] ?? 0))),
         ];

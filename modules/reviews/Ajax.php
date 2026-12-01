@@ -8,38 +8,14 @@ use Fandoogh\Core\Constants\Taxonomies;
 
 defined('ABSPATH') || exit;
 
-/**
- * Reviews Ajax.
- *
- * Handles review Ajax requests.
- *
- * @package Fandoogh\Modules\Reviews
- */
 final class Ajax
 {
-    /**
-     * Boot.
-     *
-     * @return void
-     */
     public function boot(): void
     {
-        add_action(
-            'wp_ajax_fa_submit_review',
-            [$this, 'submit']
-        );
-
-        add_action(
-            'wp_ajax_nopriv_fa_submit_review',
-            [$this, 'submit']
-        );
+        add_action('wp_ajax_fa_submit_review', [$this, 'submit']);
+        add_action('wp_ajax_nopriv_fa_submit_review', [$this, 'submit']);
     }
 
-    /**
-     * Submit review.
-     *
-     * @return void
-     */
     public function submit(): void
     {
         if (! check_ajax_referer('fa_reviews', 'nonce', false)) {
@@ -74,13 +50,18 @@ final class Ajax
             ]);
         }
 
-        $author = sanitize_text_field(
-            wp_unslash($_POST['author'] ?? '')
-        );
+        // Match WordPress comment identity rules: logged-in users cannot
+        // submit a different name/email, and guests must log in when the
+        // site's comment_registration option requires it.
+        $identity = Identity::resolve([
+            'author' => $_POST['author'] ?? '',
+            'email' => $_POST['email'] ?? '',
+        ]);
 
-        $email = sanitize_email(
-            wp_unslash($_POST['email'] ?? '')
-        );
+        if (is_wp_error($identity)) {
+            $status = $identity->get_error_code() === 'review_login_required' ? 401 : 400;
+            wp_send_json_error(['message' => $identity->get_error_message()], $status);
+        }
 
         $content = sanitize_textarea_field(
             wp_unslash($_POST['content'] ?? '')
@@ -91,15 +72,13 @@ final class Ajax
             min(5, (int) wp_unslash($_POST['rating'] ?? 5))
         );
 
-        if ($author === '' || ! is_email($email) || $content === '') {
+        if ($content === '') {
             wp_send_json_error([
-                'message' => __('لطفاً تمام فیلدهای نظر را کامل کنید.', 'fandoogh'),
+                'message' => __('لطفاً متن نظر را وارد کنید.', 'fandoogh'),
             ]);
         }
 
-        // Consume the attempt atomically before writing the review. This also
-        // limits requests that rotate email addresses from the same IP.
-        $rateCheck = (new RateLimiter())->consume($termId, $email);
+        $rateCheck = (new RateLimiter())->consume($termId, $identity['email']);
 
         if (is_wp_error($rateCheck)) {
             wp_send_json_error([
@@ -110,8 +89,9 @@ final class Ajax
         $result = Reviews::create(
             $termId,
             [
-                'author'  => $author,
-                'email'   => $email,
+                'author'  => $identity['author'],
+                'email'   => $identity['email'],
+                'user_id' => $identity['user_id'],
                 'content' => $content,
                 'rating'  => $rating,
             ]
