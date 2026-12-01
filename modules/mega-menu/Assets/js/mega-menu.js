@@ -3,32 +3,136 @@
 
   var desktopViewport = window.matchMedia('(min-width: 1025px)');
 
+  function createTab(item, instance, active) {
+    var panelId = instance + '-panel-' + item.id;
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'fa-mega-cat' + (active ? ' is-active' : '');
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    tab.setAttribute('aria-controls', panelId);
+    tab.dataset.panel = panelId;
+
+    if (item.image) {
+      var image = document.createElement('img');
+      image.className = 'fa-mega-cat-icon';
+      image.src = item.image;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      tab.appendChild(image);
+    }
+
+    var label = document.createElement('span');
+    label.textContent = item.label || '';
+    tab.appendChild(label);
+    return tab;
+  }
+
+  function createPanel(item, instance) {
+    var panel = document.createElement('section');
+    panel.id = instance + '-panel-' + item.id;
+    panel.className = 'fa-mega-panel is-active';
+    panel.setAttribute('role', 'tabpanel');
+
+    var header = document.createElement('header');
+    header.className = 'fa-mega-panel-header';
+    var title = document.createElement('h3');
+    title.textContent = item.label || '';
+    header.appendChild(title);
+
+    if (item.url) {
+      var allLink = document.createElement('a');
+      allLink.href = item.url;
+      allLink.textContent = 'مشاهده همه';
+      var arrow = document.createElement('span');
+      arrow.className = 'dashicons dashicons-arrow-left-alt';
+      arrow.setAttribute('aria-hidden', 'true');
+      allLink.appendChild(arrow);
+      header.appendChild(allLink);
+    }
+    panel.appendChild(header);
+
+    var children = Array.isArray(item.children) ? item.children : [];
+    if (!children.length) {
+      var empty = document.createElement('p');
+      empty.className = 'fa-mega-empty';
+      empty.textContent = 'این دسته‌بندی زیر‌دسته‌ای ندارد.';
+      panel.appendChild(empty);
+    } else {
+      var grid = document.createElement('div');
+      grid.className = 'fa-mega-subcat-grid';
+      children.forEach(function (child) {
+        if (!child.url) return;
+        var link = document.createElement('a');
+        link.href = child.url;
+        link.className = 'fa-mega-subcat-item' + (child.image ? ' has-image' : '');
+
+        if (child.image) {
+          var image = document.createElement('img');
+          image.className = 'fa-mega-subcat-icon';
+          image.src = child.image;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          link.appendChild(image);
+        }
+
+        var name = document.createElement('strong');
+        name.textContent = child.label || '';
+        link.appendChild(name);
+
+        var count = document.createElement('small');
+        count.textContent = child.count_label || '';
+        link.appendChild(count);
+        grid.appendChild(link);
+      });
+      panel.appendChild(grid);
+    }
+
+    if (item.banner_html) {
+      var banner = document.createElement('div');
+      banner.innerHTML = item.banner_html;
+      while (banner.firstChild) panel.appendChild(banner.firstChild);
+    }
+
+    return panel;
+  }
+
   function init(root) {
     if (!root || root.dataset.faMegaReady) return;
-    root.dataset.faMegaReady = '1';
+
+    var dataElement = document.getElementById(root.dataset.faMegaDataId || '');
+    var categories;
+    try {
+      categories = JSON.parse(dataElement ? dataElement.textContent : 'null');
+    } catch (error) {
+      return;
+    }
+    if (!Array.isArray(categories) || !categories.length) return;
 
     var trigger = root.querySelector('.fa-mega-trigger');
     var dropdown = root.querySelector('.fa-mega-dropdown');
     var closeButton = root.querySelector('.fa-mega-close');
+    var sidebar = root.querySelector('.fa-mega-sidebar');
     var content = root.querySelector('.fa-mega-content');
-    var tabs = root.querySelectorAll('.fa-mega-cat');
-    var data = root.querySelector('.fa-mega-panels-data');
-    var panels = {};
+    if (!trigger || !dropdown || !closeButton || !sidebar || !content) return;
 
-    try {
-      panels = JSON.parse(data ? data.textContent : '{}');
-    } catch (error) {
-      panels = {};
-    }
+    root.dataset.faMegaReady = '1';
+    var instance = root.dataset.faMegaInstance || root.id || 'fa-mega';
+    var tabs = [];
+    var activeItem = categories[0];
+    var activePanelId = instance + '-panel-' + activeItem.id;
 
-    var interactionMode = function () {
+    function interactionMode() {
       var widgetMode = window.getComputedStyle(root).getPropertyValue('--fa-mega-interaction-mode').trim();
       if (widgetMode === 'click' || widgetMode === 'hover') return widgetMode;
       return root.dataset.interactionMode === 'click' ? 'click' : 'hover';
-    };
-    var supportsHover = function () {
+    }
+
+    function supportsHover() {
       return interactionMode() === 'hover' && window.matchMedia('(hover: hover)').matches;
-    };
+    }
 
     function open() {
       root.classList.add('is-open');
@@ -42,19 +146,33 @@
       dropdown.setAttribute('aria-hidden', 'true');
     }
 
-    function activate(tab) {
+    function activate(item, tab) {
       var panelId = tab.dataset.panel;
-      if (content.dataset.loadedPanel !== panelId) {
-        content.innerHTML = panels[panelId] || '';
-        content.dataset.loadedPanel = panelId;
+      if (activePanelId !== panelId) {
+        content.replaceChildren(createPanel(item, instance));
+        activePanelId = panelId;
       }
 
-      tabs.forEach(function (item) {
-        var active = item === tab;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-selected', active ? 'true' : 'false');
+      activeItem = item;
+      tabs.forEach(function (entry) {
+        var active = entry.tab === tab;
+        entry.tab.classList.toggle('is-active', active);
+        entry.tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
+
+    categories.forEach(function (item, index) {
+      var tab = createTab(item, instance, index === 0);
+      tabs.push({ item: item, tab: tab });
+      sidebar.appendChild(tab);
+      tab.addEventListener('click', function () { activate(item, tab); });
+      tab.addEventListener('mouseenter', function () {
+        if (supportsHover()) activate(item, tab);
+      });
+    });
+
+    content.replaceChildren(createPanel(activeItem, instance));
+    content.dataset.loadedPanel = activePanelId;
 
     trigger.addEventListener('click', function () {
       root.classList.contains('is-open') ? close() : open();
@@ -68,12 +186,6 @@
     closeButton.addEventListener('click', function () {
       close();
       trigger.focus();
-    });
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () { activate(tab); });
-      tab.addEventListener('mouseenter', function () {
-        if (supportsHover()) activate(tab);
-      });
     });
     root.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
