@@ -14,29 +14,36 @@ final class SharedData
     /** @var array<string, bool> */
     private static array $emitted = [];
 
+    /** @var array<string, string> */
+    private static array $metadataIds = [];
+
+    /** @var array<string, bool> */
+    private static array $metadataEmitted = [];
+
+    /** @var array<string, array<int, \WP_Term>> */
+    private static array $rootTerms = [];
+
+    /** @var array<int, string> */
+    private static array $termUrls = [];
+
     /**
      * @return array{id: string, script: string}
      */
-    public static function register(array $categoryIds, bool $showImages, array $settings): array
+    public static function register(array $categoryIds, bool $showImages): array
     {
-        $categoryIds = array_values(array_unique(array_filter(array_map('absint', $categoryIds))));
-        sort($categoryIds);
+        $categoryIds = self::normalizeIds($categoryIds);
+        $cacheKey = hash('sha256', serialize([$categoryIds, $showImages]));
 
-        $cacheKey = hash('sha256', serialize([
-            $categoryIds,
-            $showImages,
-            $settings['banners'] ?? [],
-        ]));
         if (isset(self::$payloadIds[$cacheKey])) {
             return ['id' => self::$payloadIds[$cacheKey], 'script' => ''];
         }
 
-        $terms = Repository::parentCategories(true, $categoryIds);
+        $terms = self::rootTerms($categoryIds);
         if ($terms === []) {
             return ['id' => '', 'script' => ''];
         }
 
-        $items = self::buildItems($terms, $showImages, $settings, true, 0);
+        $items = self::buildItems($terms, $showImages);
         if ($items === []) {
             return ['id' => '', 'script' => ''];
         }
@@ -59,17 +66,105 @@ final class SharedData
     }
 
     /**
+     * Desktop-only data: card counts and promotional banners are not sent to mobile menus.
+     *
+     * @return array{id: string, script: string}
+     */
+    public static function registerDesktopMetadata(array $categoryIds, array $settings): array
+    {
+        $categoryIds = self::normalizeIds($categoryIds);
+        $cacheKey = hash('sha256', serialize([$categoryIds, $settings['banners'] ?? []]));
+
+        if (isset(self::$metadataIds[$cacheKey])) {
+            return ['id' => self::$metadataIds[$cacheKey], 'script' => ''];
+        }
+
+        $metadata = [];
+        foreach (self::rootTerms($categoryIds) as $term) {
+            $counts = [];
+            foreach (Repository::children($term->term_id) as $child) {
+                if (self::termUrl($child) === '') {
+                    continue;
+                }
+
+                $counts[(string) $child->term_id] = sprintf(
+                    _n('%s محصول', '%s محصول', (int) $child->count, 'fandoogh'),
+                    number_format_i18n((int) $child->count)
+                );
+            }
+
+            $banner = self::banner($term, self::termUrl($term), $settings);
+            if ($counts !== [] || $banner !== '') {
+                $metadata[(string) $term->term_id] = [
+                    'counts' => $counts,
+                    'banner_html' => $banner,
+                ];
+            }
+        }
+
+        if ($metadata === []) {
+            return ['id' => '', 'script' => ''];
+        }
+
+        $json = wp_json_encode($metadata, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        if (! is_string($json)) {
+            return ['id' => '', 'script' => ''];
+        }
+
+        $id = 'fa-menu-meta-' . substr(hash('sha256', $json), 0, 16);
+        self::$metadataIds[$cacheKey] = $id;
+        if (isset(self::$metadataEmitted[$id])) {
+            return ['id' => $id, 'script' => ''];
+        }
+
+        self::$metadataEmitted[$id] = true;
+        $script = '<script id="' . esc_attr($id) . '" type="application/json" class="fa-menu-desktop-metadata">' . $json . '</script>';
+
+        return ['id' => $id, 'script' => $script];
+    }
+
+    /** @return array<int, int> */
+    private static function normalizeIds(array $categoryIds): array
+    {
+        $categoryIds = array_values(array_unique(array_filter(array_map('absint', $categoryIds))));
+        sort($categoryIds);
+
+        return $categoryIds;
+    }
+
+    /** @return array<int, \WP_Term> */
+    private static function rootTerms(array $categoryIds): array
+    {
+        $key = hash('sha256', serialize($categoryIds));
+        if (! array_key_exists($key, self::$rootTerms)) {
+            self::$rootTerms[$key] = Repository::parentCategories(true, $categoryIds);
+        }
+
+        return self::$rootTerms[$key];
+    }
+
+    private static function termUrl(\WP_Term $term): string
+    {
+        $termId = (int) $term->term_id;
+        if (! array_key_exists($termId, self::$termUrls)) {
+            $link = get_term_link($term);
+            self::$termUrls[$termId] = is_wp_error($link) ? '' : esc_url_raw((string) $link);
+        }
+
+        return self::$termUrls[$termId];
+    }
+
+    /**
      * @param array<int, \WP_Term> $terms
      * @return array<int, array<string, mixed>>
      */
-    private static function buildItems(array $terms, bool $showImages, array $settings, bool $topLevel = false, int $depth = 0): array
+    private static function buildItems(array $terms, bool $showImages): array
     {
         $items = [];
 
         foreach ($terms as $term) {
-            $link = get_term_link($term);
-            $url = is_wp_error($link) ? '' : esc_url_raw((string) $link);
-            $children = self::buildItems(Repository::children($term->term_id), $showImages, $settings, false, $depth + 1);
+            $url = self::termUrl($term);
+            $children = self::buildItems(Repository::children($term->term_id), $showImages);
 
             if ($children === [] && $url === '') {
                 continue;
@@ -81,13 +176,6 @@ final class SharedData
                 'url' => $url,
             ];
 
-            if ($depth === 1) {
-                $item['count_label'] = sprintf(
-                    _n('%s محصول', '%s محصول', (int) $term->count, 'fandoogh'),
-                    number_format_i18n((int) $term->count)
-                );
-            }
-
             if ($children !== []) {
                 $item['children'] = $children;
             }
@@ -96,13 +184,6 @@ final class SharedData
                 $image = esc_url_raw(Repository::imageUrl($term->term_id));
                 if ($image !== '') {
                     $item['image'] = $image;
-                }
-            }
-
-            if ($topLevel) {
-                $banner = self::banner($term, $url, $settings);
-                if ($banner !== '') {
-                    $item['banner_html'] = $banner;
                 }
             }
 

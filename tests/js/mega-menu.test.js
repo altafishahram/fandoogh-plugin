@@ -20,10 +20,14 @@ describe('mega menu', () => {
     });
     document.body.innerHTML = `
       <script id="shared-menu-data" type="application/json">[
-        {"id":"one","label":"دسته اول","url":"https://example.test/one","children":[{"id":"child-one","label":"زیر دسته اول","url":"https://example.test/child-one","count_label":"2 محصول"}]},
-        {"id":"two","label":"دسته دوم","url":"https://example.test/two","children":[{"id":"child-two","label":"زیر دسته دوم","url":"https://example.test/child-two","count_label":"3 محصول"}]}
+        {"id":"one","label":"دسته اول","url":"https://example.test/one","children":[{"id":"child-one","label":"زیر دسته اول","url":"https://example.test/child-one"}]},
+        {"id":"two","label":"دسته دوم","url":"https://example.test/two","children":[{"id":"child-two","label":"زیر دسته دوم","url":"https://example.test/child-two"}]}
       ]</script>
-      <nav data-fa-mega-menu data-fa-mega-data-id="shared-menu-data" data-fa-mega-instance="mega-instance">
+      <script id="shared-menu-meta" type="application/json">{
+        "one":{"counts":{"child-one":"2 محصول"},"banner_html":"<div class='fa-mega-banner'>بنر</div>"},
+        "two":{"counts":{"child-two":"3 محصول"}}
+      }</script>
+      <nav data-fa-mega-menu data-fa-mega-data-id="shared-menu-data" data-fa-mega-meta-id="shared-menu-meta" data-fa-mega-instance="mega-instance">
         <button class="fa-mega-trigger" aria-expanded="false"></button>
         <section class="fa-mega-dropdown" aria-hidden="true">
           <button class="fa-mega-close"></button>
@@ -101,6 +105,7 @@ describe('mega menu', () => {
   it('builds category tabs and panels from the shared category payload', () => {
     expect(root.querySelectorAll('.fa-mega-cat')).toHaveLength(2);
     expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته اول');
+    expect(content.querySelector('.fa-mega-banner').textContent).toBe('بنر');
 
     secondTab.click();
     expect(secondTab.classList.contains('is-active')).toBe(true);
@@ -108,5 +113,6 @@ describe('mega menu', () => {
     expect(content.dataset.loadedPanel).toBe('mega-instance-panel-two');
     expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته دوم');
     expect(content.querySelector('.fa-mega-subcat-item strong').textContent).toBe('زیر دسته دوم');
+    expect(content.querySelector('.fa-mega-subcat-item small').textContent).toBe('3 محصول');
   });
 });

@@ -16,7 +16,9 @@ final class Renderer
 
         $settings = Service::settings();
         $showImages = ! empty($args['show_category_images']);
-        $data = SharedData::register(self::categoryIds($settings, $args), $showImages, $settings);
+        $categoryIds = self::categoryIds($settings, $args);
+        $data = SharedData::register($categoryIds, $showImages);
+        $metadata = SharedData::registerDesktopMetadata($categoryIds, $settings);
         if ($data['id'] === '') {
             return '';
         }
@@ -32,12 +34,12 @@ final class Renderer
         $dropdownId = $instance . '-dropdown';
         $class = trim('fa-mega-wrapper ' . ($args['class'] ?? ''));
 
-        $html = '<div class="' . esc_attr($class) . '" data-fa-mega-menu data-fa-mega-data-id="' . esc_attr($data['id']) . '" data-fa-mega-instance="' . esc_attr($instance) . '" data-interaction-mode="' . esc_attr($interaction) . '">';
+        $html = '<div class="' . esc_attr($class) . '" data-fa-mega-menu data-fa-mega-data-id="' . esc_attr($data['id']) . '" data-fa-mega-meta-id="' . esc_attr($metadata['id']) . '" data-fa-mega-instance="' . esc_attr($instance) . '" data-interaction-mode="' . esc_attr($interaction) . '">';
         $html .= '<button type="button" class="fa-mega-trigger" aria-expanded="false" aria-controls="' . esc_attr($dropdownId) . '"><span class="dashicons ' . esc_attr($icon) . '" aria-hidden="true"></span><span>' . esc_html((string) $button) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
         $html .= '<div id="' . esc_attr($dropdownId) . '" class="fa-mega-dropdown" aria-hidden="true">';
         $html .= '<button type="button" class="fa-mega-close" aria-label="' . esc_attr__('بستن مگا منو', 'fandoogh') . '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>';
         $html .= '<div class="fa-mega-sidebar" role="tablist" aria-orientation="vertical" aria-label="' . esc_attr__('دسته‌بندی محصولات', 'fandoogh') . '"></div>';
-        $html .= '<div class="fa-mega-content"></div></div>' . $data['script'] . '</div>';
+        $html .= '<div class="fa-mega-content"></div></div>' . $data['script'] . $metadata['script'] . '</div>';
 
         return $html;
     }
