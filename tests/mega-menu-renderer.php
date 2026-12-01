@@ -71,9 +71,22 @@ require dirname(__DIR__) . '/modules/mega-menu/SharedData.php';
 require dirname(__DIR__) . '/modules/mega-menu/Renderer.php';
 require dirname(__DIR__) . '/modules/mega-menu/MobileRenderer.php';
 
-$desktop = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => true]);
-$mobile = \Fandoogh\Modules\MegaMenu\MobileRenderer::render(['show_category_images' => true]);
+// Mobile output shares the core tree but must not carry desktop-only presentation data.
+$GLOBALS['fa_test_settings'] = [
+    'banners' => [
+        10 => [
+            'enabled' => true,
+            'type' => 'text',
+            'title' => 'پیشنهاد ویژه',
+            'text' => 'متن بنر',
+            'button_text' => 'مشاهده',
+            'button_url' => 'https://example.test/deal',
+        ],
+    ],
+];
 
+$mobile = \\Fandoogh\\Modules\\MegaMenu\\MobileRenderer::render(['show_category_images' => true]);
+$desktop = \\Fandoogh\\Modules\\MegaMenu\\Renderer::render(['show_category_images' => true]);
 preg_match('/data-fa-mega-data-id="([^"]+)"/', $desktop, $desktopId);
 preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
@@ -95,7 +108,7 @@ if (str_contains($desktop, 'fa-mega-cat') || str_contains($desktop, 'fa-mega-pan
     throw new RuntimeException('Desktop category tabs and panels should be created from the shared payload on demand.');
 }
 
-preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $desktop, $payloadMatch);
+preg_match('/<script[^>]*class="fa-menu-shared-data"[^>]*>(.*?)<\/script>/s', $desktop . $mobile, $payloadMatch);
 $payload = json_decode($payloadMatch[1] ?? '', true);
 if (! is_array($payload) || ($payload[0]['label'] ?? '') !== 'دسته اصلی') {
     throw new RuntimeException('The shared payload should contain the selected root category.');
