@@ -28,6 +28,7 @@ jobs:
         run: |
           php tests/autoloader.php
           php tests/reviews-rate-limiter.php
+          php tests/reviews-repository.php
           php tests/partner-pricing.php
           php tests/mega-menu-repository.php
           php tests/mega-menu-renderer.php
