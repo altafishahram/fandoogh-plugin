@@ -49,6 +49,7 @@ final class Repository
             'comment_post_ID' => $proxyId,
             'comment_author' => $data['author'],
             'comment_author_email' => $data['email'],
+            'user_id' => absint($data['user_id'] ?? 0),
             'comment_content' => $data['content'],
             'comment_approved' => 0,
         ], true);
