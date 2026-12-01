@@ -115,5 +115,6 @@ describe('mobile category menu', () => {
     expect(level.dataset.level).toBe('root');
     expect(back.hidden).toBe(true);
     expect(root.querySelector('.fa-mobile-nav-crumb').textContent).toBe('خانه');
+    expect(level.querySelector('.fa-mobile-nav-item.is-selected')).toBeNull();
   });
 });
