@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Fandoogh\CRM\PartnerPricing;
+namespace Fandoogh\\CRM\\PartnerPricing;
 
 defined('ABSPATH') || exit;
 
@@ -18,7 +18,8 @@ final class Pricing
             add_filter('woocommerce_variation_prices_' . $field, [$this, 'price'], 99, 2);
         }
         add_filter('woocommerce_get_variation_prices_hash', [$this, 'cacheHash'], 99, 1);
-        add_action('woocommerce_update_product_variation', [$this, 'clearVariationCache'], 10, 1);
+        // WooCommerce fires this action after saving a variation through the product editor.
+        add_action('woocommerce_save_product_variation', [$this, 'clearVariationCache'], 10, 1);
         add_action('template_redirect', [$this, 'privatePage']);
     }
 
@@ -30,7 +31,7 @@ final class Pricing
     }
 
     /** Empty is unset; zero is a valid explicitly configured price. */
-    public static function amount(\WC_Product $product): ?string
+    public static function amount(\\WC_Product $product): ?string
     {
         if (! $product->is_type(['simple', 'variation'])) {
             return null;
@@ -42,7 +43,7 @@ final class Pricing
         return (string) $value;
     }
 
-    public function price($price, \WC_Product $product)
+    public function price($price, \\WC_Product $product)
     {
         if (! self::active() || $product->get_price('edit') === '') {
             return $price;
