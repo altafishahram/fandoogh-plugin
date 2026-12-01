@@ -19,7 +19,7 @@ final class MobileRenderer
             ? array_values(array_filter(array_map('absint', $args['category_ids'])))
             : (($settings['category_display_mode'] ?? 'all') === 'selected' ? (array) ($settings['visible_category_ids'] ?? []) : []);
         $showImages = ! empty($args['show_category_images']);
-        $data = SharedData::register($categoryIds, $showImages, $settings);
+        $data = SharedData::register($categoryIds, $showImages);
         if ($data['id'] === '') {
             return '';
         }
