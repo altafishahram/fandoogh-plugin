@@ -34,12 +34,10 @@ final class Identity
                 );
             }
 
-            $author = sanitize_text_field(
-                wp_unslash($input['author'] ?? '')
-            );
-            $email = sanitize_email(
-                wp_unslash($input['email'] ?? '')
-            );
+            $rawAuthor = wp_unslash($input['author'] ?? '');
+            $rawEmail = wp_unslash($input['email'] ?? '');
+            $author = sanitize_text_field(is_scalar($rawAuthor) ? (string) $rawAuthor : '');
+            $email = sanitize_email(is_scalar($rawEmail) ? (string) $rawEmail : '');
         }
 
         if ($author === '' || ! is_email($email)) {
