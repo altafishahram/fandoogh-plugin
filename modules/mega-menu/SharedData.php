@@ -68,7 +68,7 @@ final class SharedData
 
         foreach ($terms as $term) {
             $link = get_term_link($term);
-            $url = is_wp_error($link) ? '' : (string) $link;
+            $url = is_wp_error($link) ? '' : esc_url_raw((string) $link);
             $children = self::buildItems(Repository::children($term->term_id), $showImages, $settings, false, $depth + 1);
 
             if ($children === [] && $url === '') {
@@ -93,7 +93,7 @@ final class SharedData
             }
 
             if ($showImages) {
-                $image = Repository::imageUrl($term->term_id);
+                $image = esc_url_raw(Repository::imageUrl($term->term_id));
                 if ($image !== '') {
                     $item['image'] = $image;
                 }
