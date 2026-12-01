@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var mobileViewport = window.matchMedia('(max-width: 1024px)');
+
   function init(root) {
     if (!root || root.dataset.faMobileNavReady) return;
     root.dataset.faMobileNavReady = '1';
@@ -107,10 +109,14 @@
   }
 
   function boot(scope) {
+    if (!mobileViewport.matches) return;
     (scope || document).querySelectorAll('[data-fa-mobile-nav]').forEach(init);
   }
 
   document.addEventListener('DOMContentLoaded', function () { boot(); });
+  mobileViewport.addEventListener('change', function (event) {
+    if (event.matches) boot();
+  });
   window.addEventListener('elementor/frontend/init', function () {
     if (window.elementorFrontend) {
       elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) {

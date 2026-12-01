@@ -7,9 +7,16 @@ describe('mega menu', () => {
   let closeButton;
   let secondTab;
   let secondPanel;
+  let desktopMatches = true;
+  let desktopChange;
 
   beforeAll(async () => {
-    window.matchMedia = () => ({ matches: false });
+    window.matchMedia = (query) => ({
+      matches: query === '(min-width: 1025px)' ? desktopMatches : false,
+      addEventListener: (event, callback) => {
+        if (query === '(min-width: 1025px)') desktopChange = callback;
+      },
+    });
     document.body.innerHTML = `
       <nav data-fa-mega-menu>
         <button class="fa-mega-trigger" aria-expanded="false"></button>
@@ -31,6 +38,19 @@ describe('mega menu', () => {
     closeButton = root.querySelector('.fa-mega-close');
     secondTab = root.querySelectorAll('.fa-mega-cat')[1];
     secondPanel = root.querySelector('.fa-mega-content');
+  });
+
+  it('does not initialize the desktop menu below its CSS breakpoint', () => {
+    const hiddenRoot = root.cloneNode(true);
+    delete hiddenRoot.dataset.faMegaReady;
+    document.body.appendChild(hiddenRoot);
+    desktopMatches = false;
+    desktopChange({ matches: false });
+    expect(hiddenRoot.dataset.faMegaReady).toBeUndefined();
+
+    desktopMatches = true;
+    desktopChange({ matches: true });
+    expect(hiddenRoot.dataset.faMegaReady).toBe('1');
   });
 
   it('opens and closes with accessible state', () => {

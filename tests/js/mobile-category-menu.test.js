@@ -4,6 +4,8 @@ describe('mobile category menu', () => {
   let root;
   let level;
   let back;
+  let mobileMatches = true;
+  let mobileChange;
 
   beforeAll(async () => {
     const tree = [
@@ -26,6 +28,13 @@ describe('mobile category menu', () => {
       },
     ];
 
+    window.matchMedia = (query) => ({
+      matches: query === '(max-width: 1024px)' ? mobileMatches : false,
+      addEventListener: (event, callback) => {
+        if (query === '(max-width: 1024px)') mobileChange = callback;
+      },
+    });
+
     document.body.innerHTML = `
       <nav data-fa-mobile-nav data-home-label="خانه">
         <header>
@@ -44,6 +53,22 @@ describe('mobile category menu', () => {
 
     level = root.querySelector('.fa-mobile-nav-level');
     back = root.querySelector('.fa-mobile-nav-back');
+  });
+
+  it('does not build the mobile menu DOM above its CSS breakpoint', () => {
+    const hiddenRoot = root.cloneNode(true);
+    delete hiddenRoot.dataset.faMobileNavReady;
+    hiddenRoot.querySelector('.fa-mobile-nav-level').replaceChildren();
+    document.body.appendChild(hiddenRoot);
+    mobileMatches = false;
+    mobileChange({ matches: false });
+    expect(hiddenRoot.dataset.faMobileNavReady).toBeUndefined();
+    expect(hiddenRoot.querySelector('.fa-mobile-nav-level').children).toHaveLength(0);
+
+    mobileMatches = true;
+    mobileChange({ matches: true });
+    expect(hiddenRoot.dataset.faMobileNavReady).toBe('1');
+    expect(hiddenRoot.querySelector('.fa-mobile-nav-level').children).toHaveLength(2);
   });
 
   it('renders only the current level and opens children on demand', () => {
