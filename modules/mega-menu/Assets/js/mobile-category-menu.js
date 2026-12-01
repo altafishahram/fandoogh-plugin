@@ -101,7 +101,7 @@
       var items = parent ? parent.children : tree;
       show(items, parent ? String(parent.id) : 'root');
 
-      if (selectedNode) {
+      if (selectedNode && trail.length) {
         var previous = level.querySelector('[data-target="' + selectedNode.id + '"]');
         if (previous) previous.classList.add('is-selected');
       }
