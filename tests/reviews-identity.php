@@ -78,7 +78,7 @@ namespace {
 
     function wp_html_excerpt(string $text, int $length, string $more = ''): string
     {
-        return mb_substr($text, 0, $length) . (mb_strlen($text) > $length ? $more : '');
+        return substr($text, 0, $length) . (strlen($text) > $length ? $more : '');
     }
 
     function __(string $text, string $domain = ''): string
