@@ -116,6 +116,12 @@ namespace {
     $check($guest['author'] === 'Guest Reviewer' && $guest['email'] === 'guest@example.com', 'Guest-supplied identity should be sanitized.');
     $check($guest['user_id'] === 0, 'Guest review should use user ID zero.');
 
+    $longEmail = Identity::resolve([
+        'author' => 'Guest Reviewer',
+        'email' => str_repeat('a', 90) . '@example.com',
+    ]);
+    $check($longEmail instanceof WP_Error, 'Email longer than the WordPress comment column limit must be rejected.');
+
     // The global WordPress registration requirement must be respected.
     $GLOBALS['commentRegistration'] = true;
     $blocked = Identity::resolve([
