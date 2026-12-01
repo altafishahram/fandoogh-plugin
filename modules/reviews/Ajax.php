@@ -61,7 +61,6 @@ final class Ajax
             : 0;
 
         if ($termId <= 0) {
-
             wp_send_json_error([
                 'message' => __('دسته‌بندی معتبر نیست.', 'fandoogh'),
             ]);
@@ -98,8 +97,9 @@ final class Ajax
             ]);
         }
 
-        $rateLimiter = new RateLimiter();
-        $rateCheck = $rateLimiter->check($termId, $email);
+        // Consume the attempt atomically before writing the review. This also
+        // limits requests that rotate email addresses from the same IP.
+        $rateCheck = (new RateLimiter())->consume($termId, $email);
 
         if (is_wp_error($rateCheck)) {
             wp_send_json_error([
@@ -118,20 +118,16 @@ final class Ajax
         );
 
         if (is_wp_error($result)) {
-
             wp_send_json_error([
                 'message' => $result->get_error_message(),
             ]);
         }
-
-        $rateLimiter->hit($termId, $email);
 
         wp_send_json_success([
             'message' => __(
                 'نظر شما ثبت شد و در انتظار تأیید است.',
                 'fandoogh'
             ),
-
             'comment_id' => $result,
         ]);
     }
