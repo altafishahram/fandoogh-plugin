@@ -85,8 +85,8 @@ $GLOBALS['fa_test_settings'] = [
     ],
 ];
 
-$mobile = \Fandoogh\\Modules\\MegaMenu\\MobileRenderer::render(['show_category_images' => true]);
-$desktop = \Fandoogh\\Modules\\MegaMenu\\Renderer::render(['show_category_images' => true]);
+$mobile = \Fandoogh\Modules\MegaMenu\MobileRenderer::render(['show_category_images' => true]);
+$desktop = \Fandoogh\Modules\MegaMenu\Renderer::render(['show_category_images' => true]);
 preg_match('/data-fa-mega-data-id="([^"]+)"/', $desktop, $desktopId);
 preg_match('/data-fa-menu-data-id="([^"]+)"/', $mobile, $mobileId);
 if (empty($desktopId[1]) || ($desktopId[1] ?? '') !== ($mobileId[1] ?? '')) {
@@ -119,7 +119,7 @@ if (($payload[0]['children'][0]['label'] ?? '') !== 'زیر دسته' || isset($
 if (isset($payload[0]['banner_html'])) {
     throw new RuntimeException('Promotional banner HTML should not be included in the shared mobile category tree.');
 }
-preg_match('/<script[^>]*class="fa-menu-desktop-metadata"[^>]*>(.*?)<\\/script>/s', $desktop, $metadataMatch);
+preg_match('/<script[^>]*class="fa-menu-desktop-metadata"[^>]*>(.*?)<\/script>/s', $desktop, $metadataMatch);
 $metadata = json_decode($metadataMatch[1] ?? '', true);
 if (($metadata[10]['counts'][11] ?? '') !== '7 محصول' || ! str_contains((string) ($metadata[10]['banner_html'] ?? ''), 'پیشنهاد ویژه')) {
     throw new RuntimeException('Desktop-only metadata should preserve category counts and configured banners.');
