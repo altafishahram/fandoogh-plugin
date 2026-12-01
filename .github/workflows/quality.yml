@@ -11,12 +11,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.workflow }-${{ github.ref }
+  group: quality-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
   php-tests:
-    name: PHP tests (PHP ${{ matrix.php })
+    name: PHP tests (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,7 +28,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }
+          php-version: ${{ matrix.php }}
           coverage: none
       - name: Run isolated PHP tests
         run: |
