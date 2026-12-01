@@ -18,7 +18,8 @@ final class Pricing
             add_filter('woocommerce_variation_prices_' . $field, [$this, 'price'], 99, 2);
         }
         add_filter('woocommerce_get_variation_prices_hash', [$this, 'cacheHash'], 99, 1);
-        add_action('woocommerce_update_product_variation', [$this, 'clearVariationCache'], 10, 1);
+        // WooCommerce fires this action after saving a variation through the product editor.
+        add_action('woocommerce_save_product_variation', [$this, 'clearVariationCache'], 10, 1);
         add_action('template_redirect', [$this, 'privatePage']);
     }
 
