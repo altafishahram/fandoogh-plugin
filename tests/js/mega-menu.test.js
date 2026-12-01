@@ -6,7 +6,7 @@ describe('mega menu', () => {
   let dropdown;
   let closeButton;
   let secondTab;
-  let secondPanel;
+  let content;
   let desktopMatches = true;
   let desktopChange;
 
@@ -18,14 +18,16 @@ describe('mega menu', () => {
       },
     });
     document.body.innerHTML = `
-      <nav data-fa-mega-menu>
+      <script id="shared-menu-data" type="application/json">[
+        {"id":"one","label":"دسته اول","url":"https://example.test/one","children":[{"id":"child-one","label":"زیر دسته اول","url":"https://example.test/child-one","count_label":"2 محصول"}]},
+        {"id":"two","label":"دسته دوم","url":"https://example.test/two","children":[{"id":"child-two","label":"زیر دسته دوم","url":"https://example.test/child-two","count_label":"3 محصول"}]}
+      ]</script>
+      <nav data-fa-mega-menu data-fa-mega-data-id="shared-menu-data" data-fa-mega-instance="mega-instance">
         <button class="fa-mega-trigger" aria-expanded="false"></button>
         <section class="fa-mega-dropdown" aria-hidden="true">
           <button class="fa-mega-close"></button>
-          <button class="fa-mega-cat is-active" data-panel="panel-one" aria-selected="true"></button>
-          <button class="fa-mega-cat" data-panel="panel-two" aria-selected="false"></button>
-          <div class="fa-mega-content" id="mega-content" data-loaded-panel="panel-one"><div id="panel-one"></div></div>
-          <script type="application/json" class="fa-mega-panels-data">{"panel-one":"<div id='panel-one'></div>","panel-two":"<section id='panel-two'>دسته دوم</section>"}</script>
+          <div class="fa-mega-sidebar" role="tablist"></div>
+          <div class="fa-mega-content"></div>
         </section>
       </nav>`;
 
@@ -37,7 +39,7 @@ describe('mega menu', () => {
     dropdown = root.querySelector('.fa-mega-dropdown');
     closeButton = root.querySelector('.fa-mega-close');
     secondTab = root.querySelectorAll('.fa-mega-cat')[1];
-    secondPanel = root.querySelector('.fa-mega-content');
+    content = root.querySelector('.fa-mega-content');
   });
 
   it('does not initialize the desktop menu below its CSS breakpoint', () => {
@@ -65,11 +67,15 @@ describe('mega menu', () => {
     expect(dropdown.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('activates the selected category panel', () => {
+  it('builds category tabs and panels from the shared category payload', () => {
+    expect(root.querySelectorAll('.fa-mega-cat')).toHaveLength(2);
+    expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته اول');
+
     secondTab.click();
     expect(secondTab.classList.contains('is-active')).toBe(true);
     expect(secondTab.getAttribute('aria-selected')).toBe('true');
-    expect(secondPanel.dataset.loadedPanel).toBe('panel-two');
-    expect(secondPanel.querySelector('#panel-two').textContent).toBe('دسته دوم');
+    expect(content.dataset.loadedPanel).toBe('mega-instance-panel-two');
+    expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته دوم');
+    expect(content.querySelector('.fa-mega-subcat-item strong').textContent).toBe('زیر دسته دوم');
   });
 });
