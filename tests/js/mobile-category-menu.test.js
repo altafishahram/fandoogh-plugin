@@ -36,17 +36,17 @@ describe('mobile category menu', () => {
     });
 
     document.body.innerHTML = `
-      <nav data-fa-mobile-nav data-home-label="خانه">
+      <script id="shared-mobile-data" type="application/json"></script>
+      <nav data-fa-mobile-nav data-fa-menu-data-id="shared-mobile-data" data-home-label="خانه">
         <header>
           <button class="fa-mobile-nav-back" type="button" hidden>بازگشت</button>
           <p class="fa-mobile-nav-crumb">خانه</p>
         </header>
-        <script type="application/json" class="fa-mobile-nav-tree-data"></script>
         <ul class="fa-mobile-nav-level" data-level="root"></ul>
       </nav>`;
 
     root = document.querySelector('[data-fa-mobile-nav]');
-    root.querySelector('.fa-mobile-nav-tree-data').textContent = JSON.stringify(tree);
+    document.getElementById('shared-mobile-data').textContent = JSON.stringify(tree);
 
     await import('../../modules/mega-menu/Assets/js/mobile-category-menu.js');
     document.dispatchEvent(new Event('DOMContentLoaded'));
