@@ -71,6 +71,8 @@ final class ElementorWidget extends Widget
         StyleControls::dimensions($this, 'trigger_padding', 'پدینگ', '{{WRAPPER}} .fa-mega-trigger', 'padding');
         StyleControls::dimensions($this, 'trigger_margin', 'مارجین', '{{WRAPPER}} .fa-mega-trigger', 'margin');
         StyleControls::gap($this, 'trigger_gap', 'فاصله آیکون و متن', '{{WRAPPER}} .fa-mega-trigger');
+        StyleControls::slider($this, 'trigger_width', 'عرض دکمه', '{{WRAPPER}} .fa-mega-trigger', 'width');
+        StyleControls::slider($this, 'trigger_min_height', 'حداقل ارتفاع دکمه', '{{WRAPPER}} .fa-mega-trigger', 'min-height');
         StyleControls::slider($this, 'trigger_icon_size', 'اندازه آیکون', '{{WRAPPER}} .fa-mega-trigger .dashicons', 'font-size');
         $this->add_control('trigger_hover_heading', ['label' => __('حالت هاور و فعال', 'fandoogh'), 'type' => Controls_Manager::HEADING, 'separator' => 'before']);
         StyleControls::color($this, 'trigger_hover_text', 'رنگ متن هاور', '{{WRAPPER}} .fa-mega-trigger:hover, {{WRAPPER}} .fa-mega-trigger:focus-visible');
@@ -85,6 +87,8 @@ final class ElementorWidget extends Widget
         $this->start_controls_section('style_dropdown', ['label' => __('پنل اصلی مگامنو', 'fandoogh'), 'tab' => Controls_Manager::TAB_STYLE]);
         StyleControls::slider($this, 'dropdown_width', 'عرض پنل', '{{WRAPPER}} .fa-mega-dropdown', 'width', ['px', '%', 'vw']);
         StyleControls::slider($this, 'dropdown_min_height', 'حداقل ارتفاع', '{{WRAPPER}} .fa-mega-dropdown', 'min-height');
+        StyleControls::slider($this, 'dropdown_max_width', 'حداکثر عرض پنل', '{{WRAPPER}} .fa-mega-dropdown', 'max-width', ['px', '%', 'vw']);
+        StyleControls::slider($this, 'dropdown_max_height', 'حداکثر ارتفاع پنل', '{{WRAPPER}} .fa-mega-dropdown', 'max-height');
         StyleControls::dimensions($this, 'dropdown_padding', 'پدینگ پنل', '{{WRAPPER}} .fa-mega-dropdown', 'padding');
         StyleControls::dimensions($this, 'dropdown_margin', 'مارجین پنل', '{{WRAPPER}} .fa-mega-dropdown', 'margin');
         StyleControls::background($this, 'dropdown_background', 'پس‌زمینه پنل', '{{WRAPPER}} .fa-mega-dropdown');
@@ -150,6 +154,10 @@ final class ElementorWidget extends Widget
         StyleControls::color($this, 'card_count_color', 'رنگ تعداد محصولات', '{{WRAPPER}} .fa-mega-subcat-item > small');
         StyleControls::dimensions($this, 'card_padding', 'پدینگ کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'padding');
         StyleControls::dimensions($this, 'card_margin', 'مارجین کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'margin');
+        StyleControls::slider($this, 'card_width', 'عرض کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'width');
+        StyleControls::slider($this, 'card_min_width', 'حداقل عرض کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'min-width');
+        StyleControls::slider($this, 'card_max_width', 'حداکثر عرض کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'max-width');
+        StyleControls::slider($this, 'card_height', 'ارتفاع کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'height');
         StyleControls::slider($this, 'card_min_height', 'حداقل ارتفاع کارت', '{{WRAPPER}} .fa-mega-subcat-item', 'min-height');
         StyleControls::border($this, 'card_border_control', 'حاشیه کارت', '{{WRAPPER}} .fa-mega-subcat-item');
         StyleControls::shadow($this, 'card_shadow_control', 'سایه کارت', '{{WRAPPER}} .fa-mega-subcat-item');
