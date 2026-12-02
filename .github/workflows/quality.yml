@@ -41,6 +41,7 @@ jobs:
           php tests/partner-pricing.php
           php tests/mega-menu-repository.php
           php tests/mega-menu-renderer.php
+          php tests/mega-menu-elementor-controls.php
 
   php-lint:
     name: PHP syntax check
