@@ -119,6 +119,14 @@ namespace {
             throw new RuntimeException('Global color support is missing for ' . $control);
         }
     }
+    if (($desktop->controls['trigger_background']['fields_options']['color']['global']['default'] ?? null) !== ''
+        || ($desktop->controls['trigger_border']['fields_options']['color']['global']['default'] ?? null) !== '') {
+        throw new RuntimeException('Global colors must be available in Elementor background and border controls.');
+    }
+    if (($desktop->controls['trigger_typography']['global']['default'] ?? null) !== ''
+        || ($mobile->controls['mobile_item_typography']['global']['default'] ?? null) !== '') {
+        throw new RuntimeException('Global fonts must be available in Elementor typography controls.');
+    }
 
     echo "Mega menu Elementor controls tests passed.\n";
 }
