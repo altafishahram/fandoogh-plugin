@@ -32,6 +32,8 @@ final class MobileElementorWidget extends Widget
         StyleControls::color($this, 'mobile_container_text', 'رنگ متن پیش‌فرض', '{{WRAPPER}} .fa-mobile-nav');
         StyleControls::dimensions($this, 'mobile_container_padding', 'پدینگ ظرف', '{{WRAPPER}} .fa-mobile-nav', 'padding');
         StyleControls::dimensions($this, 'mobile_container_margin', 'مارجین ظرف', '{{WRAPPER}} .fa-mobile-nav', 'margin');
+        StyleControls::slider($this, 'mobile_container_width', 'عرض ظرف', '{{WRAPPER}} .fa-mobile-nav', 'width');
+        StyleControls::slider($this, 'mobile_container_min_height', 'حداقل ارتفاع ظرف', '{{WRAPPER}} .fa-mobile-nav', 'min-height');
         $this->end_controls_section();
 
         $this->start_controls_section('style_mobile_header', ['label' => __('سربرگ و مسیر دسته‌ها', 'fandoogh'), 'tab' => Controls_Manager::TAB_STYLE]);
@@ -49,6 +51,8 @@ final class MobileElementorWidget extends Widget
         StyleControls::typography($this, 'mobile_item_typography', 'تایپوگرافی', '{{WRAPPER}} .fa-mobile-nav-item');
         StyleControls::dimensions($this, 'mobile_item_padding_control', 'پدینگ آیتم', '{{WRAPPER}} .fa-mobile-nav-item', 'padding');
         StyleControls::dimensions($this, 'mobile_item_margin_control', 'مارجین آیتم', '{{WRAPPER}} .fa-mobile-nav-item', 'margin');
+        StyleControls::slider($this, 'mobile_item_width', 'عرض آیتم', '{{WRAPPER}} .fa-mobile-nav-item', 'width');
+        StyleControls::slider($this, 'mobile_item_min_height', 'حداقل ارتفاع آیتم', '{{WRAPPER}} .fa-mobile-nav-item', 'min-height');
         StyleControls::gap($this, 'mobile_item_gap_control', 'فاصله تصویر و متن', '{{WRAPPER}} .fa-mobile-nav-item');
         StyleControls::border($this, 'mobile_item_border', 'حاشیه آیتم', '{{WRAPPER}} .fa-mobile-nav-item');
         $this->add_control('mobile_item_hover_heading', ['label' => __('حالت هاور و انتخاب‌شده', 'fandoogh'), 'type' => Controls_Manager::HEADING, 'separator' => 'before']);
