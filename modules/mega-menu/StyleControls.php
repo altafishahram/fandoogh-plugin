@@ -46,7 +46,10 @@ final class StyleControls
             'label' => __($label, 'fandoogh'),
             'types' => ['classic', 'gradient'],
             'selector' => $selector,
-            'global' => ['default' => ''],
+            'fields_options' => [
+                'color' => ['global' => ['default' => '']],
+                'color_b' => ['global' => ['default' => '']],
+            ],
         ]);
     }
 
@@ -56,7 +59,7 @@ final class StyleControls
             'name' => $name,
             'label' => __($label, 'fandoogh'),
             'selector' => $selector,
-            'global' => ['default' => ''],
+            'fields_options' => ['color' => ['global' => ['default' => '']]],
         ]);
     }
 
