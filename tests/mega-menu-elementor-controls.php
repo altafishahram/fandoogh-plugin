@@ -10,7 +10,6 @@ namespace Elementor {
         public const SELECT2 = 'select2';
         public const SWITCHER = 'switcher';
         public const COLOR = 'color';
-        public const HIDDEN = 'hidden';
         public const HEADING = 'heading';
         public const DIMENSIONS = 'dimensions';
         public const SLIDER = 'slider';
@@ -103,6 +102,16 @@ namespace {
         }
     }
 
+    foreach (['button_bg', 'button_color', 'menu_width', 'grid_columns'] as $legacyControl) {
+        if (isset($desktop->controls[$legacyControl])) {
+            throw new RuntimeException('Legacy desktop control must be removed: ' . $legacyControl);
+        }
+    }
+    foreach (['mobile_bg', 'mobile_text_color', 'mobile_item_bg', 'mobile_image_size'] as $legacyControl) {
+        if (isset($mobile->controls[$legacyControl])) {
+            throw new RuntimeException('Legacy mobile control must be removed: ' . $legacyControl);
+        }
+    }
     $responsiveDesktop = count(array_filter($desktop->controls, static fn(array $control): bool => $control['kind'] === 'responsive'));
     $responsiveMobile = count(array_filter($mobile->controls, static fn(array $control): bool => $control['kind'] === 'responsive'));
     $typographyGroups = count(array_filter($desktop->controls + $mobile->controls, static fn(array $control): bool => ($control['group_type'] ?? '') === 'typography'));
