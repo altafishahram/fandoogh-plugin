@@ -19,7 +19,6 @@ final class ElementorWidget extends Widget
     protected function registerWidgetControls(): void
     {
         $this->registerContentControls();
-        $this->registerLegacyCompatibilityControls();
         $this->registerTriggerStyle();
         $this->registerDropdownStyle();
         $this->registerSidebarStyle();
@@ -40,25 +39,6 @@ final class ElementorWidget extends Widget
         $this->end_controls_section();
     }
 
-    /** Keep saved settings from older versions active without exposing duplicate controls. */
-    private function registerLegacyCompatibilityControls(): void
-    {
-        $legacy = [
-            'button_bg' => '--fa-mega-button-bg', 'button_color' => '--fa-mega-button-color', 'button_hover' => '--fa-mega-button-hover', 'button_active' => '--fa-mega-button-active',
-            'button_radius' => '--fa-mega-button-radius', 'button_padding' => '--fa-mega-button-padding', 'button_font_size' => '--fa-mega-button-font-size', 'button_shadow' => '--fa-mega-button-shadow',
-            'menu_width' => '--fa-mega-width', 'sidebar_width' => '--fa-mega-sidebar-width', 'menu_radius' => '--fa-mega-radius', 'menu_shadow' => '--fa-mega-shadow', 'menu_bg' => '--fa-mega-menu-bg',
-            'sidebar_bg' => '--fa-mega-sidebar-bg', 'sidebar_color' => '--fa-mega-sidebar-color', 'sidebar_hover' => '--fa-mega-sidebar-hover', 'sidebar_hover_bg' => '--fa-mega-sidebar-hover-bg', 'sidebar_active' => '--fa-mega-sidebar-active', 'sidebar_active_bg' => '--fa-mega-sidebar-active-bg', 'sidebar_font_size' => '--fa-mega-sidebar-font-size', 'sidebar_padding' => '--fa-mega-sidebar-padding',
-            'grid_columns' => '--fa-mega-grid-columns', 'card_border' => '--fa-mega-card-border', 'card_hover_border' => '--fa-mega-card-hover-border', 'card_radius' => '--fa-mega-card-radius', 'card_hover_shadow' => '--fa-mega-card-hover-shadow', 'card_icon_bg' => '--fa-mega-card-icon-bg', 'card_title_size' => '--fa-mega-card-title-size', 'card_count_size' => '--fa-mega-card-count-size',
-            'banner_height' => '--fa-mega-banner-height', 'banner_radius' => '--fa-mega-banner-radius', 'banner_gradient' => '--fa-mega-banner-bg',
-            'image_width' => '--fa-mega-image-width', 'image_height' => '--fa-mega-image-height', 'image_radius' => '--fa-mega-image-radius', 'image_fit' => '--fa-mega-image-fit',
-        ];
-        foreach ($legacy as $name => $variable) {
-            $this->add_control($name, [
-                'type' => Controls_Manager::HIDDEN,
-                'selectors' => ['{{WRAPPER}} .fa-mega-wrapper' => $variable . ': {{VALUE}}' . (in_array($name, ['button_radius', 'button_padding', 'button_font_size', 'menu_width', 'sidebar_width', 'menu_radius', 'sidebar_font_size', 'sidebar_padding', 'card_radius', 'card_title_size', 'card_count_size', 'banner_height', 'banner_radius', 'image_width', 'image_height', 'image_radius'], true) ? 'px' : '') . ' !important;'],
-            ]);
-        }
-    }
 
     private function registerTriggerStyle(): void
     {

@@ -25,8 +25,6 @@ final class MobileElementorWidget extends Widget
         $this->add_control('category_ids', ['label' => __('دسته‌های اصلی نمایشی', 'fandoogh'), 'type' => Controls_Manager::SELECT2, 'multiple' => true, 'options' => self::categoryOptions(), 'description' => __('خالی بگذارید تا انتخاب پنل افزونه استفاده شود.', 'fandoogh')]);
         $this->end_controls_section();
 
-        $this->registerLegacyCompatibilityControls();
-
         $this->start_controls_section('style_mobile_container', ['label' => __('ظرف اصلی منو', 'fandoogh'), 'tab' => Controls_Manager::TAB_STYLE]);
         StyleControls::background($this, 'mobile_container_background', 'پس‌زمینه', '{{WRAPPER}} .fa-mobile-nav');
         StyleControls::color($this, 'mobile_container_text', 'رنگ متن پیش‌فرض', '{{WRAPPER}} .fa-mobile-nav');
@@ -72,23 +70,6 @@ final class MobileElementorWidget extends Widget
         $this->end_controls_section();
     }
 
-    /** Keep settings saved by earlier versions available to Elementor. */
-    private function registerLegacyCompatibilityControls(): void
-    {
-        $legacy = [
-            'mobile_bg' => '--fa-mobile-nav-bg', 'mobile_text_color' => '--fa-mobile-nav-color', 'mobile_border_color' => '--fa-mobile-nav-border',
-            'mobile_item_bg' => '--fa-mobile-nav-item-bg', 'mobile_item_hover_bg' => '--fa-mobile-nav-item-hover-bg', 'mobile_item_hover_color' => '--fa-mobile-nav-item-hover-color',
-            'mobile_item_active_bg' => '--fa-mobile-nav-item-active-bg', 'mobile_item_active_color' => '--fa-mobile-nav-item-active-color', 'mobile_icon_color' => '--fa-mobile-nav-icon-color',
-            'mobile_image_size' => '--fa-mobile-nav-image-size', 'mobile_image_radius' => '--fa-mobile-nav-image-radius', 'mobile_item_radius' => '--fa-mobile-nav-item-radius',
-            'mobile_item_padding' => '--fa-mobile-nav-item-padding', 'mobile_item_gap' => '--fa-mobile-nav-item-gap', 'mobile_font_size' => '--fa-mobile-nav-font-size',
-        ];
-        foreach ($legacy as $name => $variable) {
-            $this->add_control($name, [
-                'type' => Controls_Manager::HIDDEN,
-                'selectors' => ['{{WRAPPER}} .fa-mobile-nav' => $variable . ': {{VALUE}}' . (in_array($name, ['mobile_image_size', 'mobile_image_radius', 'mobile_item_radius', 'mobile_item_padding', 'mobile_item_gap', 'mobile_font_size'], true) ? 'px' : '') . ' !important;'],
-            ]);
-        }
-    }
 
     protected function renderWidget(): void
     {
