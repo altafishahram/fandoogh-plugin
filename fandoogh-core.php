@@ -30,19 +30,19 @@ define('FA_CONFIG', FA_PATH . 'config/');
 
 require_once FA_APP . 'Core/Autoloader.php';
 
-Fandoogh\\Core\\Autoloader::register();
+Fandoogh\Core\Autoloader::register();
 
 require_once FA_APP . 'Core/Helpers.php';
 require_once FA_APP . 'Core/Activator.php';
 require_once FA_APP . 'Core/Deactivator.php';
 
-register_activation_hook(__FILE__, [Fandoogh\\Core\\Activator::class, 'activate']);
-register_deactivation_hook(__FILE__, [Fandoogh\\Core\\Deactivator::class, 'deactivate']);
+register_activation_hook(__FILE__, [Fandoogh\Core\Activator::class, 'activate']);
+register_deactivation_hook(__FILE__, [Fandoogh\Core\Deactivator::class, 'deactivate']);
 
 add_action(
     'before_woocommerce_init',
     static function (): void {
-        $features = \\Automattic\\WooCommerce\\Utilities\\FeaturesUtil::class;
+        $features = \Automattic\WooCommerce\Utilities\FeaturesUtil::class;
         if (class_exists($features)) {
             $features::declare_compatibility('custom_order_tables', __FILE__, true);
         }
@@ -56,7 +56,7 @@ add_action(
 add_action(
     'init',
     static function (): void {
-        Fandoogh\\Core\\Application::instance();
+        Fandoogh\Core\Application::instance();
     },
     1
 );
