@@ -97,6 +97,7 @@ describe('mega menu', () => {
 
   it('supports vertical tab keyboard navigation and complete ARIA relationships', () => {
     expect(firstTab.tabIndex).toBe(0);
+    expect(firstTab.getAttribute('aria-label')).toBe('دسته اول');
     expect(secondTab.tabIndex).toBe(-1);
     expect(content.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(firstTab.id);
 
@@ -129,6 +130,8 @@ describe('mega menu', () => {
     expect(content.dataset.loadedPanel).toBe('mega-instance-panel-two');
     expect(content.querySelector('.fa-mega-panel h3').textContent).toBe('دسته دوم');
     expect(content.querySelector('.fa-mega-subcat-item strong').textContent).toBe('زیر دسته دوم');
+    expect(content.querySelector('.fa-mega-subcat-item').getAttribute('aria-label')).toBe('زیر دسته دوم');
+    expect(content.querySelector('.fa-mega-panel-header a').getAttribute('aria-label')).toBe('مشاهده همه دسته‌بندی دسته دوم');
     expect(content.querySelector('.fa-mega-subcat-item small').textContent).toBe('3 محصول');
   });
 });
