@@ -19,6 +19,8 @@
     var crumb = root.querySelector('.fa-mobile-nav-crumb');
     var level = root.querySelector('.fa-mobile-nav-level');
     if (!back || !crumb || !level) return;
+    if (!level.id) level.id = (root.id || 'fa-mobile-nav') + '-level';
+    back.setAttribute('aria-label', 'بازگشت به دسته قبلی');
 
     root.dataset.faMobileNavReady = '1';
     var home = root.dataset.homeLabel || 'خانه';
@@ -39,15 +41,19 @@
           control.type = 'button';
           control.dataset.target = String(item.id);
           control.dataset.label = item.label || '';
+          control.setAttribute('aria-label', 'نمایش زیر دسته‌های ' + (item.label || ''));
+          control.setAttribute('aria-expanded', 'false');
+          control.setAttribute('aria-controls', level.id);
         } else {
           control.href = item.url || '#';
+          control.setAttribute('aria-label', item.label || '');
         }
 
         if (item.image) {
           var image = document.createElement('img');
           image.className = 'fa-mobile-nav-image';
           image.src = item.image;
-          image.alt = item.label || '';
+          image.alt = '';
           image.loading = 'lazy';
           image.decoding = 'async';
           control.appendChild(image);
@@ -87,6 +93,7 @@
         selected.classList.remove('is-selected');
       });
       item.classList.add('is-selected');
+      item.setAttribute('aria-expanded', 'true');
       trail.push(node);
       show(node.children, String(node.id));
       var firstItem = level.querySelector('.fa-mobile-nav-item');
@@ -106,7 +113,10 @@
       var focusTarget = null;
       if (selectedNode) {
         focusTarget = level.querySelector('[data-target="' + selectedNode.id + '"]');
-        if (focusTarget && trail.length) focusTarget.classList.add('is-selected');
+        if (focusTarget) {
+          focusTarget.setAttribute('aria-expanded', 'false');
+          if (trail.length) focusTarget.classList.add('is-selected');
+        }
       }
 
       if (!focusTarget) focusTarget = level.querySelector('.fa-mobile-nav-item');
