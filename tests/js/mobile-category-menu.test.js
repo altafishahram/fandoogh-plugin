@@ -94,7 +94,9 @@ describe('mobile category menu', () => {
     expect(level.querySelector('li').querySelector('.fa-mobile-nav-item-content')).toBeNull();
     expect(level.querySelector('li').querySelector('.fa-mobile-nav-image-wrap')).toBeNull();
 
-    level.querySelector('[data-target="10"]').click();
+    const rootCategoryButton = level.querySelector('[data-target="10"]');
+    rootCategoryButton.click();
+    expect(rootCategoryButton.getAttribute('aria-expanded')).toBe('true');
 
     expect(level.children).toHaveLength(2);
     expect(level.querySelector('a').getAttribute('href')).toBe('https://example.test/category/sibling');
