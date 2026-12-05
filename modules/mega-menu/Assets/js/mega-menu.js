@@ -11,6 +11,7 @@
     tab.tabIndex = active ? 0 : -1;
     tab.className = 'fa-mega-cat' + (active ? ' is-active' : '');
     tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-label', item.label || '');
     tab.setAttribute('aria-selected', active ? 'true' : 'false');
     tab.setAttribute('aria-controls', panelId);
     tab.dataset.panel = panelId;
@@ -51,6 +52,7 @@
       var allLink = document.createElement('a');
       allLink.href = item.url;
       allLink.textContent = 'مشاهده همه';
+      allLink.setAttribute('aria-label', 'مشاهده همه دسته‌بندی ' + (item.label || ''));
       var arrow = document.createElement('span');
       arrow.className = 'dashicons dashicons-arrow-left-alt';
       arrow.setAttribute('aria-hidden', 'true');
@@ -73,6 +75,7 @@
         var link = document.createElement('a');
         link.href = child.url;
         link.className = 'fa-mega-subcat-item' + (child.image ? ' has-image' : '');
+        link.setAttribute('aria-label', child.label || '');
 
         if (child.image) {
           var image = document.createElement('img');
